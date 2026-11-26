@@ -75,7 +75,12 @@ public static class ContactStore
         {
             var json = File.ReadAllText(path);
             var doc = JsonSerializer.Deserialize<ContactsFile>(json, JsonOptions);
-            return new LoadResult(new ContactBook(doc?.Contacts ?? new List<Contact>()), null);
+            var contacts = doc?.Contacts ?? new List<Contact>();
+            // A hand-edited entry with no name or phone would crash every lookup later; say so here.
+            for (var i = 0; i < contacts.Count; i++)
+                if (contacts[i] is null || string.IsNullOrWhiteSpace(contacts[i].Name) || string.IsNullOrWhiteSpace(contacts[i].Phone))
+                    return new LoadResult(ContactBook.Empty, $"could not read {path}: contact #{i + 1} has no name or phone");
+            return new LoadResult(new ContactBook(contacts), null);
         }
         catch (Exception ex)
         {
