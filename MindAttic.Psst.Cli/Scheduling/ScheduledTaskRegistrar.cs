@@ -261,8 +261,26 @@ public static class ScheduledTaskRegistrar
         // (the rest would run as a separate command), so each arg is flattened
         // to one line first — the same rule `psst remind` applies to its message.
         foreach (var a in psstArgs)
-            sb.Append(' ').Append(QuoteForWindowsCommandLine(FlattenLineBreaks(a)));
+            sb.Append(' ').Append(CaretEscapeOutsideQuotes(QuoteForWindowsCommandLine(FlattenLineBreaks(a))));
         return sb.ToString().Replace("%", "%%");
+    }
+
+    /// <summary>
+    /// cmd.exe toggles its quote state on every double quote, including the <c>\"</c> that
+    /// CommandLineToArgvW quoting emits, so after an embedded quote a following <c>&amp; | &lt; &gt; ^ ( )</c>
+    /// sits outside cmd's quotes and would run as a separate command. Caret-escape those (and only those).
+    /// </summary>
+    internal static string CaretEscapeOutsideQuotes(string quoted)
+    {
+        var sb = new StringBuilder(quoted.Length + 4);
+        var inQuote = false;
+        foreach (var c in quoted)
+        {
+            if (c == '"') inQuote = !inQuote;
+            else if (!inQuote && c is '&' or '|' or '<' or '>' or '^' or '(' or ')') sb.Append('^');
+            sb.Append(c);
+        }
+        return sb.ToString();
     }
 
     private static string FlattenLineBreaks(string arg) =>
