@@ -203,7 +203,13 @@ public sealed partial class PsstCli
 
         using (guard)
         {
-            var watch = WatchStore.Load(id);
+            var watch = WatchStore.Load(id, out var busy);
+            if (watch is null && busy)
+            {
+                // Unreadable for the moment, not gone: keep the watch and look again next time.
+                Console.Error.WriteLine($"watch '{id}' could not be read just now; trying again at the next look");
+                return 1;
+            }
             if (watch is null)
             {
                 // The watch file is gone (or unreadable): nothing to look at, so the job goes too.

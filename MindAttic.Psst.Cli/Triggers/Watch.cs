@@ -107,12 +107,20 @@ public static class WatchStore
 
     public static string LauncherOf(string id) => Path.Combine(ScheduledTaskRegistrar.ScheduledDirectory(), $"{id}.cmd");
 
-    public static Watch? Load(string id)
+    public static Watch? Load(string id) => Load(id, out _);
+
+    /// <summary>
+    /// <paramref name="busy"/> is true when the file exists but could not be read just now (a
+    /// sharing violation, say): that is not the watch being gone, so callers must not drop it.
+    /// </summary>
+    public static Watch? Load(string id, out bool busy)
     {
+        busy = false;
         var path = PathOf(id);
         if (!File.Exists(path)) return null;
         try { return JsonSerializer.Deserialize<Watch>(File.ReadAllText(path), Json); }
-        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException) { return null; }
+        catch (JsonException) { return null; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { busy = true; return null; }
     }
 
     /// <summary>Written to a temp file and swapped in, so a crash mid-write cannot leave half a watch.</summary>
