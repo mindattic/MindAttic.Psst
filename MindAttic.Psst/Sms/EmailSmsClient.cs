@@ -57,7 +57,10 @@ public sealed class EmailSmsClient : ISmsClient, IAsyncDisposable
         if (line.StartsWith("psst:", StringComparison.OrdinalIgnoreCase)) line = line[5..].Trim();
         if (line.Length == 0) line = "notification";
         var subject = "Psst: " + line;
-        return subject.Length <= SubjectMaxChars ? subject : subject[..(SubjectMaxChars - 1)] + "…";
+        if (subject.Length <= SubjectMaxChars) return subject;
+        var cut = SubjectMaxChars - 1;
+        if (char.IsHighSurrogate(subject[cut - 1])) cut--;   // never leave half of a surrogate pair
+        return subject[..cut] + "…";
     }
 
     public async Task<SmsResult> SendAsync(string message, CancellationToken cancellationToken = default)
