@@ -254,7 +254,7 @@ public sealed partial class PsstCli
                     }
                 }
                 else watch.LastError = "not sent, trying again at the next look: " +
-                    (result.SmsAttempts.Count > 0 ? string.Join("; ", result.SmsAttempts.Select(a => a.Detail.ReplaceLineEndings(" "))) : "no transport is configured (psst ping)");
+                    (result.SmsAttempts.Count > 0 ? string.Join("; ", result.SmsAttempts.Select(a => (a.Detail ?? "no detail").ReplaceLineEndings(" "))) : "no transport is configured (psst ping)");
             }
             else if (!probe.Ok) Console.Error.WriteLine($"{watch.Describe()}: {probe.Detail}");
 
