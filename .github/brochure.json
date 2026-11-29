@@ -1,0 +1,59 @@
+{
+  "$schema": "https://raw.githubusercontent.com/mindattic/MindAttic.Agency/main/shared/brochure/brochure.schema.json",
+  "kind": "cli",
+  "tagline": "Stop babysitting your terminal.",
+  "summary": "Psst taps you on the shoulder the moment a long-running command finishes: a sound at your desk and a text on your phone saying what ran, whether it passed, and how long it took.",
+  "pitchTitle": "Kick it off. Walk away. Get the text.",
+  "pitch": [
+    "Wrap any command in `psst --` and go do something else. When it exits, Psst plays a clip at your desk and sends an SMS with the verdict, so you stop flicking back to a terminal every thirty seconds.",
+    "It is one small Windows CLI and the .NET library behind it. No daemon, no tray icon, nothing listening on a port: it runs your command, reports, and returns the child's own exit code, so it stays invisible in scripts.",
+    "Texts arrive without any carrier registration or paid SMS service. Your number is fanned out to every known US carrier email-to-SMS gateway over an ordinary SMTP account, and credentials stay out of the repo, resolved through the shared MindAttic.Vault chain."
+  ],
+  "audience": [
+    { "title": "Developers with long builds", "text": "Twelve-minute builds, test runs, migrations and deploys report back on their own." },
+    { "title": "Anyone running jobs from a shell", "text": "Training runs, long downloads and batch scripts: if it runs in a shell, Psst can wrap it." },
+    { "title": "People who step away", "text": "Stay in the meeting or the kitchen and glance at your phone instead of the screen." }
+  ],
+  "features": [
+    { "title": "Wrap anything", "text": "`psst -- <command>` runs it to completion, then reports whether it passed, failed or never started, and passes the child's exit code straight through." },
+    { "title": "Readable failures", "text": "Well-known Windows NTSTATUS exit codes become labels like `Ctrl-C`, `access violation` or `stack overflow` instead of raw negative integers." },
+    { "title": "Ctrl-C still notifies", "text": "Psst holds off the default terminate-immediately handler just long enough to report once the cancelled command exits." },
+    { "title": "Sound and text in parallel", "text": "The local clip and the SMS dispatch run concurrently, so neither waits on the other, and a sound failure never fails the notification." },
+    { "title": "One-off texts", "text": "`psst sms` addresses a contact by name or a bare US number. Unknown names and malformed numbers are hard errors: Psst never guesses." },
+    { "title": "Repeat and schedule", "text": "Drip a message N times at an interval, defer it to a wall-clock time through a MindAttic.Scheduler job, or both. Scheduled sends clean up after themselves." },
+    { "title": "A tiny contact book", "text": "`psst contacts` keeps a small local address book with crash-safe writes." },
+    { "title": "Built-in diagnostics", "text": "`psst ping` checks every configuration source without sending anything; `psst sound` tests audio on its own." }
+  ],
+  "stepsTitle": "Three commands to your first text",
+  "steps": [
+    { "title": "Build it", "text": "Clone the repo and build the solution with the .NET 10 SDK on Windows." },
+    { "title": "Point it at SMTP", "text": "Put an SMTP login (a Gmail app password works) and your number in the Vault settings file under `%APPDATA%`." },
+    { "title": "Check it", "text": "`psst ping` lists each config source; `psst test` sends one real text and plays the clip." },
+    { "title": "Wrap your work", "text": "Prefix the long command with `psst --` and walk away." }
+  ],
+  "quickstart": {
+    "title": "Up and running in a minute",
+    "text": "Windows, the .NET 10 SDK and an SMTP account are all you need.",
+    "lang": "powershell",
+    "code": "git clone https://github.com/mindattic/MindAttic.Psst.git\ncd MindAttic.Psst\ndotnet build MindAttic.Psst.slnx --configuration Release\n# configure %APPDATA%\\MindAttic\\Psst\\settings.json, then:\npsst ping\npsst -- dotnet test"
+  },
+  "stack": ["C#", ".NET 10", "Windows", "SMTP"],
+  "ecosystem": {
+    "text": [
+      "Psst is the family's notifier. Its credentials come from MindAttic.Vault, deferred and repeating sends ride on MindAttic.Scheduler jobs, and other MindAttic tools and agents call it when a person asks to be told something is done.",
+      "It is strictly opt-in: Psst only runs when a human explicitly asks to be notified, never auto-wrapped by a script or an agent."
+    ],
+    "related": [
+      { "name": "MindAttic.Vault", "text": "Settings and secrets for every app" },
+      { "name": "MindAttic.Scheduler", "text": "Runs the deferred and repeating sends" },
+      { "name": "MindAttic.Orchestrator", "text": "The agent dashboard that announces through Psst" }
+    ]
+  },
+  "status": {
+    "stage": "Active",
+    "headline": "Feature-complete; finishing delivery and logging",
+    "text": "Wrapping, one-off texts, repeats and scheduled sends are all built. The remaining work is making every notification provably arrive, logging to the family log, and keeping the docs true to the tool.",
+    "milestone": "Every psst notification actually arrives, and the tool is logged and documented."
+  },
+  "callToAction": "Never watch a progress bar again"
+}
