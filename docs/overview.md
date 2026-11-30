@@ -14,6 +14,10 @@ psst: C:\Program Files\dotnet\dotnet.exe — OK in 12m04s
 
 The output shape above comes straight from the CLI's format strings (`PsstCli.WrapAsync` and `Notify`); the same line arrives on your phone as a text. Psst is a command-line tool, so there is no screenshot.
 
+## Scope
+
+The complete product, built or not, is written down in [SPEC.md](SPEC.md): every epic, feature and story, each marked built or with the milestone that delivers it, plus what is never in the product. The current finish line is [RELEASE.md](RELEASE.md).
+
 ## Why
 
 - Kick off a 12-minute build, switch to your inbox, and get pinged when it is actually done instead of flicking back to the terminal every thirty seconds.

@@ -147,7 +147,7 @@ Dependency-ordered toward "every documented behavior has a direct test" (the hea
 | M.PSST-T13 | 2026-10-16 | chore | closed | Bug hunt: run an exhaustive /bughunt over the whole repo and fix every real bug found (each fix under its own fix ticket), then hunt again; close this only when a full pass finds nothing | 9843c80b6b1012496a04b50f5202e58788f33ebc |
 | M.PSST-T14 | 2026-10-16 | chore | wont-do | Run the full unit test suite and fix every failure (each under its own fix ticket) until it passes; put the passing run in --ref. No test project: close this wont-do saying so | portfolio reset: tests run only on owner request; generic loop |
 | M.PSST-T15 | 2026-10-16 | chore | wont-do | Clean up code and docs: remove dead code, stale comments and outdated or duplicated docs, and simplify where behaviour doesn't change (/simplify); tests stay green | portfolio reset: generic cleanup sweep |
-| M.PSST-T16 | 2026-10-16 | docs | open | Bring README.md up to date with the code as it is now (what it is, setup, usage, commands, current state), following codex-standard/README-STYLE.md; README.htm regenerated if the repo has one | user request 2026-10-16: approved repo sweep |
+| M.PSST-T16 | 2026-10-16 | docs | open | Bring docs/overview.md up to date with the code as it is now (what it is, setup, usage, commands, current state) | user request 2026-10-16: approved repo sweep |
 | M.PSST-T17 | 2026-10-16 | feature | open | Log to MindAttic.Log (3.0.0): every app/CLI entry point writes to the standalone MindAttic.Log.db Vault assigns this app (VaultPaths.LoggingDbPath, MindAttic.Vault 6.0.0) through Serilog's WriteToMindAtticLog, tagged with its Component; log startup, user actions that change data, failures and unhandled exceptions (UI thread, AppDomain, unobserved tasks); tests point the log at a temp file. Pattern: MindAttic.Workflow WorkflowLog (M.FLOW-T92), MindAttic.Orchestrator OrchestratorLog | M.FLOW-T92 |
 | M.PSST-T18 | 2026-10-16 | docs | closed | Update USER_STORIES.md | — |
 | M.PSST-T19 | 2026-10-18 | chore | wont-do | Move per-reminder task registration (Cli/Scheduling ScheduledTaskRegistrar/Lister) onto WatchDog's API, or record Psst's exemption, per the WatchDog decision (job now in MindAttic.WatchDog M.WD-T10) | replaced by M.PSST-T20 |
@@ -186,6 +186,17 @@ Dependency-ordered toward "every documented behavior has a direct test" (the hea
 | M.PSST-T52 | 2026-11-27 | feature | open | The shared Gmail SMTP login is accepted and sends arrive. | — |
 | M.PSST-T53 | 2026-11-27 | feature | open | psst entry points write to MindAttic.Log. | — |
 | M.PSST-T54 | 2026-11-27 | feature | open | README and BIBLE describe Psst as it is today. | — |
-| M.PSST-T55 | 2026-11-27 | feature | open | README.md matches the commands and setup. | — |
+| M.PSST-T55 | 2026-11-27 | feature | open | docs/overview.md matches the commands and setup. | — |
 | M.PSST-T56 | 2026-11-27 | feature | open | docs/BIBLE.md matches the architecture. | — |
 | M.PSST-T57 | 2026-11-27 | docs | open | docs/BIBLE.md states current truth: the scheduling box says MindAttic.Scheduler (not watchdog job), psst when/remind/ping and email-to-mailbox are in the promise and architecture, R: install via run.ps1; keep it 60-150 lines and invent nothing. | — |
+| M.PSST-T58 | 2026-11-29 | feature | closed | Replace the README-rendered GitHub Page with a marketing brochure (.github/brochure.json, shared Agency generator, MAT-T356) | 74a2c01,5235732 |
+| M.PSST-T59 | 2026-11-29 | chore | closed | README.md becomes the standard short pointer to the repo's MindAttic docs wiki page; its full content moves to docs/overview.md, the wiki front page (MAT-T355) | — |
+| M.PSST-T60 | 2026-11-30 | feature | closed | psst wraps a command or sends on demand: a sound at the desk and an SMS or email | built |
+| M.PSST-T61 | 2026-11-30 | feature | closed | psst -- <command> announces status and duration when the command ends | built |
+| M.PSST-T62 | 2026-11-30 | feature | closed | psst -- <command> runs it, then plays a sound and sends what ran, OK/FAIL (with NTSTATUS labels) and how long it took | built: PsstCli WrapAsync, BIBLE M.PSST-2 |
+| M.PSST-T63 | 2026-11-30 | feature | closed | psst sms <contact> text sends one Email-to-SMS (carrier fan-out) or email, with exactly one transport per send | built: EmailSmsClient, CarrierGateways, BIBLE M.PSST-LAW-4 |
+| M.PSST-T64 | 2026-11-30 | feature | closed | Contacts in contacts.json resolve by name or phone; a malformed entry is skipped, not a crash | built: ContactBook; M.PSST-T46 |
+| M.PSST-T65 | 2026-11-30 | feature | closed | Deferred, repeated and event-driven sends run as MindAttic.Scheduler jobs | built |
+| M.PSST-T66 | 2026-11-30 | feature | closed | Scheduler-backed reminders, repeats and when-event watches | built |
+| M.PSST-T67 | 2026-11-30 | feature | closed | Settings and keys in the Vault; installed on R: by the shared run menu | built |
+| M.PSST-T68 | 2026-11-30 | feature | closed | LAMP settings and the shared run menu | built |

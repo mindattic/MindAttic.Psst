@@ -49,3 +49,4 @@ working for them.
 ## 7. Decision record
 - 2026-11-27 — charter drafted from README/BIBLE/code/tickets; Legion vote: Approve, 6 of 9 voters answered (3 providers had no API key), all 6 Approve, plurality quorum reached; no dissent.
 - Triage: 14 open → done 1 (T50), duplicate 0, wont-do 10 (T3–T9, T14, T15, T44), kept 3 (T16, T17, T30), new tasks 1 (M.PSST-T57 BIBLE refresh).
+- 2026-11-30 — MAT-T360 consolidation (MAT-T394): 10 open → done 0, superseded 0, wont-do 0, kept 10; M.PSST-T16 and T55 now target docs/overview.md. Spec: built 7, active 4, next milestones 0 — MS-77 is the finished product. Permanent rejections moved to docs/SPEC.md §2.2.
