@@ -30,8 +30,7 @@ working for them.
 ## 4. Epics, in priority order
 | Priority | Epic (ticket) | What it delivers | Features |
 |---|---|---|---|
-| 900 | M.PSST-T51 Notifications arrive | Working SMTP login and family logging | M.PSST-T52 Email-to-SMS login (990), M.PSST-T53 Family logging (980) |
-| 800 | M.PSST-T54 Docs match the tool | README and BIBLE current | M.PSST-T55 README current (890), M.PSST-T56 BIBLE current (880) |
+| 900 | M.PSST-T51 Every notification arrives | Texts, email and sound arrive, every send traceable, docs current | M.PSST-T52 Texts reach the phone (990), M.PSST-T53 Every send traceable (980), M.PSST-T69 Polish and release Psst (970) |
 
 ## 5. Out of scope (not before this milestone)
 - New transports (Twilio, push, chat) — BIBLE LAW-4: one transport per send; Email-to-SMS and email suffice.
@@ -50,3 +49,4 @@ working for them.
 - 2026-11-27 — charter drafted from README/BIBLE/code/tickets; Legion vote: Approve, 6 of 9 voters answered (3 providers had no API key), all 6 Approve, plurality quorum reached; no dissent.
 - Triage: 14 open → done 1 (T50), duplicate 0, wont-do 10 (T3–T9, T14, T15, T44), kept 3 (T16, T17, T30), new tasks 1 (M.PSST-T57 BIBLE refresh).
 - 2026-11-30 — MAT-T360 consolidation (MAT-T394): 10 open → done 0, superseded 0, wont-do 0, kept 10; M.PSST-T16 and T55 now target docs/overview.md. Spec: built 7, active 4, next milestones 0 — MS-77 is the finished product. Permanent rejections moved to docs/SPEC.md §2.2.
+- 2026-11-30 — MAT-T462 source-to-sea pass: bucket epic M.PSST-T54 dissolved; its docs tasks moved under polish-and-release M.PSST-T69 in M.PSST-T51 (MAT-T465).

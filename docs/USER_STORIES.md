@@ -182,12 +182,12 @@ Dependency-ordered toward "every documented behavior has a direct test" (the hea
 | M.PSST-T48 | 2026-11-26 | fix | closed | EmailSmsClient.SubjectFor can cut a surrogate pair in half when shortening the subject | b3ef4f6 |
 | M.PSST-T49 | 2026-11-26 | fix | closed | Scheduled launcher .cmd: a message with an embedded quote then & \| < > ran the rest as a separate command | 9843c80b6b1012496a04b50f5202e58788f33ebc |
 | M.PSST-T50 | 2026-11-26 | feature | closed | MindAttic.Psst: adopt (or confirm) the shared run menu over deploy-lib.ps1, run Redeploy, and confirm its exe lands and starts at R:\MindAttic\Apps\MindAttic.Psst\Debug and \Release; repoint anything in the repo still naming an old deploy path. Outcome: both builds exist under R: and launch | already done: 0fa09d1; R:\MindAttic\Apps\MindAttic.Psst\{Debug,Release}\psst.exe present |
-| M.PSST-T51 | 2026-11-27 | feature | open | Email-to-SMS delivery works and the CLI logs like the rest of the family. | — |
-| M.PSST-T52 | 2026-11-27 | feature | open | The shared Gmail SMTP login is accepted and sends arrive. | — |
-| M.PSST-T53 | 2026-11-27 | feature | open | psst entry points write to MindAttic.Log. | — |
-| M.PSST-T54 | 2026-11-27 | feature | open | README and BIBLE describe Psst as it is today. | — |
-| M.PSST-T55 | 2026-11-27 | feature | open | docs/overview.md matches the commands and setup. | — |
-| M.PSST-T56 | 2026-11-27 | feature | open | docs/BIBLE.md matches the architecture. | — |
+| M.PSST-T51 | 2026-11-27 | feature | open | Every notification reaches the owner (text, email and sound), every send is traceable, and the docs describe Psst as it is | — |
+| M.PSST-T52 | 2026-11-27 | feature | open | Texts reach the owner's phone through email-to-SMS, with the login resolved from the Vault | — |
+| M.PSST-T53 | 2026-11-27 | feature | open | Every send is traceable in the family log (MindAttic.Log owns logging) | — |
+| M.PSST-T54 | 2026-11-27 | feature | wont-do | README and BIBLE describe Psst as it is today. | MAT-T462: bucket epic dissolved; children moved to M.PSST-T69 under M.PSST-T51 |
+| M.PSST-T55 | 2026-11-27 | feature | wont-do | docs/overview.md matches the commands and setup. | MAT-T462: docs bucket; M.PSST-T16 moved to M.PSST-T69 |
+| M.PSST-T56 | 2026-11-27 | feature | wont-do | docs/BIBLE.md matches the architecture. | MAT-T462: docs bucket; M.PSST-T57 moved to M.PSST-T69 |
 | M.PSST-T57 | 2026-11-27 | docs | open | docs/BIBLE.md states current truth: the scheduling box says MindAttic.Scheduler (not watchdog job), psst when/remind/ping and email-to-mailbox are in the promise and architecture, R: install via run.ps1; keep it 60-150 lines and invent nothing. | — |
 | M.PSST-T58 | 2026-11-29 | feature | closed | Replace the README-rendered GitHub Page with a marketing brochure (.github/brochure.json, shared Agency generator, MAT-T356) | 74a2c01,5235732 |
 | M.PSST-T59 | 2026-11-29 | chore | closed | README.md becomes the standard short pointer to the repo's MindAttic docs wiki page; its full content moves to docs/overview.md, the wiki front page (MAT-T355) | — |
@@ -200,3 +200,4 @@ Dependency-ordered toward "every documented behavior has a direct test" (the hea
 | M.PSST-T66 | 2026-11-30 | feature | closed | Scheduler-backed reminders, repeats and when-event watches | built |
 | M.PSST-T67 | 2026-11-30 | feature | closed | Settings and keys in the Vault; installed on R: by the shared run menu | built |
 | M.PSST-T68 | 2026-11-30 | feature | closed | LAMP settings and the shared run menu | built |
+| M.PSST-T69 | 2026-11-30 | feature | open | MS-77 closes: the overview and BIBLE describe Psst as it is, and the owner receives a text and an email from it | — |

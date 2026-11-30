@@ -10,6 +10,9 @@ status: living
 > in the tree. `docs/RELEASE.md` says which part of this the current milestone delivers.
 
 ## 1. Product definition
+In `docs/ECOSYSTEM.md` MindAttic.Psst owns the **notifications** concern: every text, email and sound to the owner
+goes through it.
+
 MindAttic.Psst is a Windows notifier, a library plus the `psst` CLI, that taps the owner on the shoulder: a sound at
 the desk and an Email-to-SMS (or email) message the moment a wrapped command finishes, at a set time, on a repeat, or
 when an event happens. Deferred and repeated sends run as MindAttic.Scheduler jobs, so nothing stays resident. The
@@ -65,21 +68,24 @@ finished product is the current feature set with delivery that actually arrives,
 - **S3.1.2 Installed on R:** — M.PSST-T50 — built
   Evidence: 0fa09d1.
 
-### E4. Notifications arrive — M.PSST-T51 — MS-77
-#### F4.1 Email-to-SMS login — M.PSST-T52 — MS-77
+### E4. Every notification arrives — M.PSST-T51 — MS-77
+Every notification reaches the owner (text, email and sound), every send is traceable, and the docs describe Psst as
+it is.
+#### F4.1 Texts reach the phone — M.PSST-T52 — MS-77
 - **Gmail SMTP login accepted** — M.PSST-T30 — MS-77
   As the owner, I want the shared mail login to work, so that every psst actually reaches my phone.
   Acceptance: Given the Vault's Gmail app password, when `psst ping` runs, then the mail login reports OK and
   `psst sms <owner> "test"` arrives. Needs the owner to put a new Gmail app password in the Vault.
-#### F4.2 Family logging — M.PSST-T53 — MS-77
-- **Log to MindAttic.Log** — M.PSST-T17 — MS-77
+#### F4.2 Every send traceable — M.PSST-T53 — MS-77
+- **Log to MindAttic.Log** — M.PSST-T17 — MS-77 (MindAttic.Log owns logging)
   Acceptance: Given any psst run, when it starts, fails or throws, then a row lands in its MindAttic.Log database.
+#### F4.3 Polish and release Psst — M.PSST-T69 — MS-77
+- **Overview matches the code** — M.PSST-T16 — MS-77 (requires M.PSST-T30, M.PSST-T17)
+- **Refresh the BIBLE** — M.PSST-T57 — MS-77 (requires M.PSST-T30)
+  Acceptance: the overview and BIBLE describe Psst as it is, and the owner receives a text and an email from it.
 
-### E5. Docs match the tool — M.PSST-T54 — MS-77
-#### F5.1 Overview current — M.PSST-T55 — MS-77
-- **Overview matches the code** — M.PSST-T16 — MS-77
-#### F5.2 BIBLE current — M.PSST-T56 — MS-77
-- **Refresh the BIBLE** — M.PSST-T57 — MS-77
+The former epic E5 "Docs match the tool" (M.PSST-T54, with M.PSST-T55 and T56) was a bucket; its tasks moved into
+F4.3 (MAT-T462).
 
 ## 5. Non-functional requirements
 - `net10.0-windows`; sound only on Windows.
@@ -88,8 +94,9 @@ finished product is the current feature set with delivery that actually arrives,
 - Whole-number versions.
 
 ## 6. Interfaces and dependencies
-- **MindAttic.Vault** (Notifications bucket: mail login, contacts settings), **MindAttic.Scheduler** (jobs),
-  **MindAttic.Log** (E4). Gmail SMTP and carrier email-to-SMS gateways.
+Platform concerns it uses (`docs/ECOSYSTEM.md`): credentials and settings — **MindAttic.Vault** (Notifications
+bucket: mail login, contacts); scheduled jobs — **MindAttic.Scheduler** (deferred and repeated sends); logging —
+**MindAttic.Log** (F4.2). Outside services: Gmail SMTP and carrier email-to-SMS gateways.
 - Used by every MindAttic CLI through `psst --` and the `/psst` command.
 
 ## 7. Release sequence
@@ -100,3 +107,4 @@ finished product is the current feature set with delivery that actually arrives,
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-11-30 | Specification written from BIBLE, RELEASE, the code and the ticket history; MS-77 confirmed as the finished product | MAT-T394 |
+| 2026-11-30 | MAT-T462 source-to-sea pass: 3 renamed, 1 bucket epic dissolved (M.PSST-T54, with T55 and T56), 3 requires added, 0 platform re-points | MAT-T465 |
