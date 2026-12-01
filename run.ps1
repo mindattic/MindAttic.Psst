@@ -42,6 +42,8 @@ $ErrorActionPreference = 'Stop'
 $Override = @{
     Exe  = 'psst.exe'
     Plan = @{ Kind = 'dotnet'; Projects = @("$PSScriptRoot\MindAttic.Psst.Cli\MindAttic.Psst.Cli.csproj") }
+    # Writes the settings manifest, so Vault.Desktop lists Psst before it has ever run (M.PSST-T84).
+    PostBuild = { param($Config, $Out) & (Join-Path $Out 'psst.exe') --write-settings-manifest }
 }
 
 function Find-DeployLib {

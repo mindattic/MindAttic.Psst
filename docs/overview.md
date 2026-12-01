@@ -398,6 +398,7 @@ Psst reads from several sources, lowest to highest precedence:
 |---|---|---|
 | Vault file | `%APPDATA%\MindAttic\Notifications\providers.json` | canonical credential store |
 | settings.json | `%APPDATA%\MindAttic\Psst\settings.json` | primary, outside the repo |
+| Psst's settings in Vault.Desktop | `%APPDATA%\MindAttic\MindAttic.Psst\settings.json` | `emailTo` (the email inbox), edited in Vault.Desktop's app list; seeded once from the settings.json above; `psst --write-settings-manifest` (run by `run.ps1 -Redeploy`) writes the manifest Vault.Desktop reads |
 | Environment variables | `MindAttic__Vault__Notifications__*` | CI and container overrides |
 
 All four sources populate one logical config section, `MindAttic:Vault:Notifications` (see [Configuration](#configuration)).

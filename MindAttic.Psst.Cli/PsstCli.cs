@@ -39,10 +39,17 @@ using MindAttic.Vault.Paths;
 /// </summary>
 public sealed partial class PsstCli
 {
+    private const string WriteSettingsManifestSwitch = "--write-settings-manifest";
+
     public async Task<int> RunAsync(string[] args)
     {
         // Make the ✓/✗/♪ glyphs render correctly in legacy code-page consoles.
         try { Console.OutputEncoding = Encoding.UTF8; } catch { /* redirected */ }
+
+        // run.ps1's deploy step: seed the settings (from the older settings.json first, so its inbox is
+        // kept) and write the manifest Vault.Desktop lists (M.PSST-T84).
+        if (args.Contains(WriteSettingsManifestSwitch)) BuildConfiguration();
+        if (MindAttic.Vault.Settings.Manifest.SettingsManifestCommand.TryRun<PsstSettings>(args)) return 0;
 
         if (args.Length == 0 || IsHelp(args[0]))
         {
@@ -128,7 +135,10 @@ public sealed partial class PsstCli
         //    current folder: psst -- <cmd> runs inside other projects, whose settings are not Psst's (M.PSST-T83).
         builder.AddJsonFile(PsstConfigurationSources.GetSettingsPath(), optional: true, reloadOnChange: false);
 
-        // 3. Environment variables (highest priority).
+        // 3. Psst's settings app in Vault.Desktop (%APPDATA%\MindAttic\MindAttic.Psst\settings.json, M.PSST-T84).
+        builder.AddInMemoryCollection(PsstSettings.LoadOrSeed(builder.Build()).AsConfiguration());
+
+        // 4. Environment variables (highest priority).
         builder.AddEnvironmentVariables();
 
         return builder.Build();
@@ -360,10 +370,12 @@ public sealed partial class PsstCli
     {
         var vaultPath = PsstConfigurationSources.GetVaultCredentialsPath();
         var settingsPath = PsstConfigurationSources.GetSettingsPath();
+        var appPath = PsstSettings.SettingsPath;
         return
         [
             $"  {SourceMark(File.Exists(vaultPath))} vault file:     {vaultPath}",
             $"  {SourceMark(File.Exists(settingsPath))} settings.json:  {settingsPath}",
+            $"  {SourceMark(File.Exists(appPath))} Vault.Desktop:  {appPath} (emailTo)",
             "  · env vars:      MindAttic__Vault__Notifications__*",
         ];
 
@@ -1089,7 +1101,8 @@ public sealed partial class PsstCli
         """
         Credentials come from the MindAttic.Vault chain (lowest -> highest precedence):
           vault files (%APPDATA%\MindAttic\<bucket>\providers.json),
-          %APPDATA%\MindAttic\Psst\settings.json, env vars (MindAttic__Vault__Notifications__*).
+          %APPDATA%\MindAttic\Psst\settings.json, Psst's settings in Vault.Desktop
+          (%APPDATA%\MindAttic\MindAttic.Psst\settings.json: emailTo), env vars (MindAttic__Vault__Notifications__*).
         Section: MindAttic:Vault:Notifications. `psst ping` shows which sources exist.
         """;
 
