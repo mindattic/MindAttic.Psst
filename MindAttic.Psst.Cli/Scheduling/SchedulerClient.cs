@@ -134,9 +134,9 @@ public static class SchedulerClient
         $"powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"{LocateScript()}\" job cancel {id} --owner {Owner}";
 
     /// <summary>
-    /// Find <c>scheduler.ps1</c>: <see cref="LocationVariable"/> first, then a
-    /// <c>MindAttic.Scheduler</c> folder beside one of psst's parent folders
-    /// (the workspace layout), then PATH.
+    /// Find <c>scheduler.ps1</c>: <see cref="LocationVariable"/> first, then the
+    /// <c>MindAttic.Scheduler</c> folder of the workspace (<see cref="Workspace.Root"/>:
+    /// a folder above psst, else Vault's Global WorkspaceRoot), then PATH.
     /// </summary>
     public static string LocateScript()
     {
@@ -148,9 +148,10 @@ public static class SchedulerClient
             throw new FileNotFoundException($"{LocationVariable} is set to '{configured}', but there is no scheduler.ps1 there.");
         }
 
-        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        // The workspace: a folder above psst, or Vault's Global WorkspaceRoot for the R: install (M.PSST-T80).
+        if (Workspace.Root() is { } root)
         {
-            var candidate = Path.Combine(dir.FullName, "MindAttic.Scheduler", "scheduler.ps1");
+            var candidate = Path.Combine(root, "MindAttic.Scheduler", "scheduler.ps1");
             if (File.Exists(candidate)) return candidate;
         }
 

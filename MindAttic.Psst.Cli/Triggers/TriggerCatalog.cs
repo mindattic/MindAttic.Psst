@@ -499,15 +499,11 @@ internal static class Tools
     public sealed record RunResult(bool Ran, int Exit, string Output, string Errors, string Error);
 
     /// <summary>
-    /// The workspace root: the first folder above psst that holds <c>MindAttic.Scheduler</c>
-    /// (the same anchor <c>SchedulerClient</c> uses), else the user's profile.
+    /// The workspace root (<see cref="Workspace.Root"/>, the same anchor <c>SchedulerClient</c>
+    /// uses: a folder above psst, else Vault's Global WorkspaceRoot), else the user's profile.
     /// </summary>
-    public static string WorkspaceRoot()
-    {
-        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
-            if (Directory.Exists(Path.Combine(dir.FullName, "MindAttic.Scheduler"))) return dir.FullName;
-        return Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-    }
+    public static string WorkspaceRoot() =>
+        Workspace.Root() ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
     /// <summary>An exe by its override variable, then PATH (× PATHEXT), then a known install path.</summary>
     public static string? Locate(string name, string? variable, string? fallback)
