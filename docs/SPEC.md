@@ -68,6 +68,14 @@ finished product is the current feature set with delivery that actually arrives,
 - **S3.1.2 Installed on R:** — M.PSST-T50 — built
   Evidence: 0fa09d1.
 
+**Build-up comb (MAT-T484).** Built: M.PSST-T70 (a sound with every notification, F1.1), T71 (repeat and schedule a
+text, F2.1), T72 (login from the Vault, checked by ping, F3.1: S3.1.1's claim of a manifest and a Vault cog does not
+hold, so fix T84 follows it up), feature T74 (repo tooling, E3), built membrane T73 (one solution, CLI entry and CI,
+joining E1 to E3). Debt: T75 (dead transport choice), T76 (one handler per command; requires T78, T82, T83), T77
+(test-only parse wrappers), T78 (legacy task migration), T79 (SMS-program pages). Fixes: T80 (Scheduler found from
+the R: install), T81 (trigger paths off C:\Apps), T82 (one bad contact, not the book), T83 (settings not from the
+current folder), T84 (settings in Vault.Desktop).
+
 ### E4. Every notification arrives — M.PSST-T51 — MS-77
 Every notification reaches the owner (text, email and sound), every send is traceable, and the docs describe Psst as
 it is.
@@ -83,6 +91,8 @@ it is.
 - **Overview matches the code** — M.PSST-T16 — MS-77 (requires M.PSST-T30, M.PSST-T17)
 - **Refresh the BIBLE** — M.PSST-T57 — MS-77 (requires M.PSST-T30)
   Acceptance: the overview and BIBLE describe Psst as it is, and the owner receives a text and an email from it.
+- **Membranes**: M.PSST-T85 (E4: one real send arrives and is traced in MindAttic.Log; the overview M.PSST-T16
+  requires it, R51), M.PSST-T86 (F4.3: overview and BIBLE agree with psst usage and ping).
 
 The former epic E5 "Docs match the tool" (M.PSST-T54, with M.PSST-T55 and T56) was a bucket; its tasks moved into
 F4.3 (MAT-T462).
@@ -108,3 +118,4 @@ bucket: mail login, contacts); scheduled jobs — **MindAttic.Scheduler** (defer
 |---|---|---|
 | 2026-11-30 | Specification written from BIBLE, RELEASE, the code and the ticket history; MS-77 confirmed as the finished product | MAT-T394 |
 | 2026-11-30 | MAT-T462 single-source pass: 3 renamed, 1 bucket epic dissolved (M.PSST-T54, with T55 and T56), 3 requires added, 0 platform re-points | MAT-T465 |
+| 2026-12-01 | Build-up plan phase: comb 14 of 42 to 42 of 42 by reading; built M.PSST-T70 to T74; debt T75 to T79; fixes T80 to T84; membranes T85, T86 | MAT-T484 |
