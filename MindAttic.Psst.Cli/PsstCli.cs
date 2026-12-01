@@ -73,12 +73,17 @@ public sealed class PsstCli
             return 0;
         }
 
+        var command = args[0].ToLowerInvariant();
+        var logged = command == "--" ? "wrap" : command;
+        var log = PsstLog.For("Cli");
+        log.Information("psst started: {Command:l}", logged);
+
         var configuration = BuildConfiguration();
         var psstConfig = PsstConfiguration.Load(configuration);
 
         try
         {
-            return args[0].ToLowerInvariant() switch
+            return command switch
             {
                 "--"                       => await WrapCommand.RunAsync(args.Skip(1).ToArray(), psstConfig, silent),
                 "test"                     => await TestCommand.RunAsync(args.Skip(1).ToArray(), psstConfig, silent),
@@ -96,6 +101,7 @@ public sealed class PsstCli
         }
         catch (Exception ex)
         {
+            log.Error(ex, "{Command:l} failed", logged);
             Console.Error.WriteLine($"error: {ex.Message}");
             return 2;
         }
@@ -135,6 +141,7 @@ public sealed class PsstCli
 
     private static int UnknownCommand(string cmd)
     {
+        PsstLog.For("Cli").Warning("unknown command {Command:l}", cmd);
         Console.Error.WriteLine($"unknown command: {cmd}");
         Console.Error.WriteLine();
         PrintUsage();

@@ -93,9 +93,11 @@ internal static class ScheduledCommand
         var error = await ScheduledTaskLister.CancelAsync(taskName);
         if (error is not null)
         {
+            PsstLog.For("Scheduled").Error("{Task:l} could not be cancelled: {Error:l}", taskName, error);
             Console.Error.WriteLine($"error: {error}");
             return 1;
         }
+        PsstLog.For("Scheduled").Information("{Task:l} cancelled", taskName);
         Console.WriteLine($"cancelled '{taskName}'");
         return 0;
     }
@@ -118,10 +120,12 @@ internal static class ScheduledCommand
             var err = await ScheduledTaskLister.CancelAsync(t.TaskName);
             if (err is null)
             {
+                PsstLog.For("Scheduled").Information("{Task:l} cancelled (clear)", t.TaskName);
                 Console.WriteLine($"  ✓ cancelled {t.TaskName}");
             }
             else
             {
+                PsstLog.For("Scheduled").Error("{Task:l} could not be cancelled (clear): {Error:l}", t.TaskName, err);
                 Console.Error.WriteLine($"  ✗ {t.TaskName}: {err}");
                 failures++;
             }

@@ -40,10 +40,12 @@ internal static class RemindCommand
             exePath, new[] { "--silent", "test", message }, when, metadata, name, "Psst reminder");
         if (!reg.Success)
         {
+            PsstLog.For("Remind").Error("reminder for {When:yyyy-MM-dd HH:mm} could not be scheduled: {Error:l}", when, reg.Error);
             Console.Error.WriteLine($"error: could not schedule reminder — {reg.Error}");
             return 1;
         }
         var id = reg.TaskName[(reg.TaskName.LastIndexOf((char)92) + 1)..];
+        PsstLog.For("Remind").Information("reminder {Id:l} scheduled for {When:yyyy-MM-dd HH:mm}", id, when);
         Console.WriteLine($"→ reminder: {message}");
         Console.WriteLine($"  ⏰ scheduled for {when:yyyy-MM-dd HH:mm} (id: {id})");
         Console.WriteLine($"  · cancel with: psst scheduled cancel {id}");

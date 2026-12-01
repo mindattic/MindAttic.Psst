@@ -32,6 +32,7 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `MindAttic.Psst.Cli/MindAttic.Psst.Cli.csproj` | M.PSST-T73 | assigned | build |
 | `MindAttic.Psst.Cli/Program.cs` | M.PSST-T73 | assigned | built membrane: the CLI entry joining all three epics |
 | `MindAttic.Psst.Cli/PsstCli.cs` | M.PSST-T73 | assigned | dispatch only after M.PSST-T76: configuration chain, usage, one line per command |
+| `MindAttic.Psst.Cli/PsstLog.cs` | M.PSST-T17 | assigned | the MindAttic.Log.db the CLI writes to |
 | `MindAttic.Psst.Cli/Scheduling/ScheduledTaskLister.cs` | M.PSST-T66 | assigned | serves stories all under F2.1 |
 | `MindAttic.Psst.Cli/Scheduling/ScheduledTaskRegistrar.cs` | M.PSST-T66 | assigned | serves stories all under F2.1 |
 | `MindAttic.Psst.Cli/Scheduling/SchedulerClient.cs` | M.PSST-T66 | assigned | R: lookup fixed by M.PSST-T80 |
@@ -46,6 +47,7 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `MindAttic.Psst.Tests/Configuration/` | M.PSST-T72 | assigned |  |
 | `MindAttic.Psst.Tests/Contacts/ContactTests.cs` | M.PSST-T64 | assigned | M.PSST-T2 describes it but is unparented |
 | `MindAttic.Psst.Tests/FixtureLifeCycle.cs` | M.PSST-T73 | assigned | test infrastructure (M.PSST-T12 unparented) |
+| `MindAttic.Psst.Tests/LogFixture.cs` | M.PSST-T17 | assigned | points the log at a temp file |
 | `MindAttic.Psst.Tests/MindAttic.Psst.Tests.csproj` | M.PSST-T73 | assigned | build |
 | `MindAttic.Psst.Tests/NotifyResultTests.cs` | M.PSST-T61 | assigned | rewritten for one transport by M.PSST-T75 |
 | `MindAttic.Psst.Tests/PsstNotifierTests.cs` | M.PSST-T61 | assigned | fallback tests removed by M.PSST-T75 |

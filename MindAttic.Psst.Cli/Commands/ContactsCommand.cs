@@ -55,6 +55,7 @@ internal static class ContactsCommand
         var addLoad = ContactStore.TryLoad();
         if (addLoad.Error is not null)
         {
+            PsstLog.For("Contacts").Error("contact {Name:l} not added: the contact book is unreadable", requestedName);
             Console.Error.WriteLine($"error: {addLoad.Error}");
             Console.Error.WriteLine("Refusing to add — fix or remove contacts.json first to avoid clobbering existing entries.");
             return 1;
@@ -73,11 +74,13 @@ internal static class ContactsCommand
         {
             var added = book.WithAdded(new Contact(finalName, phone));
             ContactStore.Save(added);
+            PsstLog.For("Contacts").Information("contact {Name:l} added", finalName);
             Console.WriteLine($"added '{finalName}' → {phone}");
             return 0;
         }
         catch (Exception ex)
         {
+            PsstLog.For("Contacts").Error(ex, "contact {Name:l} could not be added", finalName);
             Console.Error.WriteLine($"error: {ex.Message}");
             return 1;
         }
@@ -121,6 +124,7 @@ internal static class ContactsCommand
             return 1;
         }
         ContactStore.Save(updated);
+        PsstLog.For("Contacts").Information("contact {Name:l} removed", args[0]);
         Console.WriteLine($"removed '{args[0]}'");
         return 0;
     }

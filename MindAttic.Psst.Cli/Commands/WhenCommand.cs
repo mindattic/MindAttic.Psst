@@ -98,6 +98,7 @@ internal static class WhenCommand
         var probe = def.Probe(triggerArgs, new TriggerContext(now, now, null));
         if (!probe.Ok && !force)
         {
+            PsstLog.For("When").Warning("watch on {Trigger:l} not registered: it cannot be read right now", watch.Trigger);
             Console.Error.WriteLine($"error: {watch.Describe()} cannot be read right now — {probe.Detail}");
             Console.Error.WriteLine("       (--force registers it anyway and keeps trying)");
             return 1;
@@ -111,9 +112,11 @@ internal static class WhenCommand
         if (!added.Success)
         {
             WatchStore.Delete(watch.Id);
+            PsstLog.For("When").Error("watch {Id:l} could not be scheduled: {Error:l}", watch.Id, added.Error);
             Console.Error.WriteLine($"error: could not schedule the watch — {added.Error}");
             return 1;
         }
+        PsstLog.For("When").Information("watch {Id:l} registered on {Trigger:l}, looked at every {Poll:l}", watch.Id, watch.Trigger,DurationParser.Format(poll));
 
         Console.WriteLine($"→ when {watch.Describe()}: {watch.Announcement(def, TriggerProbe.Is(true))}");
         Console.WriteLine($"  ⏱ looked at every {DurationParser.Format(poll)}; {(watch.Recurring ? "announces every time it happens" : "announces once, then removes itself")} (id: {watch.Id})");

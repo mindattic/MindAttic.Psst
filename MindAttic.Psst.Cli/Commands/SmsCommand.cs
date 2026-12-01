@@ -6,6 +6,7 @@ using MindAttic.Psst.Configuration;
 using MindAttic.Psst.Contacts;
 using MindAttic.Psst.Sms;
 using MindAttic.Psst.Time;
+using Serilog.Events;
 
 /// <summary>
 /// <c>psst sms</c>: a text to a contact or a number, now, repeated or scheduled.
@@ -86,6 +87,9 @@ internal static class SmsCommand
             Console.Error.WriteLine($"warning: {smsLoad.Error}");
         var book = smsLoad.Book;
         var contact = book.Find(recipient);
+        var log = PsstLog.For("Sms");
+        // The contact's name, never the number itself.
+        var logLabel = contact?.Name ?? "an unlisted number";
 
         string phone;
         string label;
@@ -99,6 +103,7 @@ internal static class SmsCommand
             var digits = CarrierGateways.NormalizeTo10Digits(recipient);
             if (digits is null)
             {
+                log.Warning("sms not sent: the recipient is neither a contact nor a US phone number");
                 Console.Error.WriteLine($"'{recipient}' is not a known contact and doesn't look like a US phone number.");
                 Console.Error.WriteLine("Add a contact with:  psst contacts add <name> <phone>");
                 return 1;
@@ -109,6 +114,7 @@ internal static class SmsCommand
 
         if (config.Email is null)
         {
+            log.Warning("sms to {Recipient:l} not sent: the email transport is not configured", logLabel);
             Console.Error.WriteLine("email transport is not configured — can't send SMS.");
             Console.Error.WriteLine("Run `psst ping` to see setup hints.");
             return 1;
@@ -138,9 +144,12 @@ internal static class SmsCommand
                 exePath, scheduledArgs.ToArray(), parse.ScheduledFor.Value, metadata);
             if (!reg.Success)
             {
+                log.Error("sms to {Recipient:l} could not be scheduled: {Error:l}", logLabel, reg.Error);
                 Console.Error.WriteLine($"error: could not schedule task — {reg.Error}");
                 return 1;
             }
+            log.Information("sms to {Recipient:l} scheduled for {When:yyyy-MM-dd HH:mm} ({Repeat} send(s), task {Task:l})",
+                logLabel, parse.ScheduledFor.Value, parse.Repeat, reg.TaskName);
             Console.WriteLine($"→ {label}: {message}");
             Console.WriteLine($"  ⏰ scheduled for {parse.ScheduledFor.Value:yyyy-MM-dd HH:mm} (task: {reg.TaskName})");
             if (parse.Repeat > 1)
@@ -180,11 +189,19 @@ internal static class SmsCommand
             var sendLabel = parse.Repeat == 1 ? "" : $" [{i + 1}/{parse.Repeat}]";
             Console.WriteLine($"→ {label}{sendLabel}: {message}");
             if (result.Sms is { } a)
+            {
                 Console.WriteLine($"  {(a.Success ? "✓" : "✗")} {a.Transport}: {a.Detail}");
+                log.Write(a.Success ? LogEventLevel.Information : LogEventLevel.Error,
+                    "sms {Send}/{Of} to {Recipient:l} via {Transport:l}: {Result:l}",
+                    i + 1, parse.Repeat, logLabel, a.Transport, a.Success ? "sent" : "failed");
+            }
             // No attempt at all means the phone didn't normalize to a US number
             // (e.g. a contact saved as "555"); say so instead of failing silently.
             else
+            {
+                log.Error("sms {Send}/{Of} to {Recipient:l} not sent: the phone is not a 10-digit US number", i + 1, parse.Repeat, logLabel);
                 Console.Error.WriteLine($"  ✗ '{phone}' is not a 10-digit US phone number — nothing was sent");
+            }
             if (!result.SmsSent) allSucceeded = false;
         }
         return allSucceeded ? 0 : 1;

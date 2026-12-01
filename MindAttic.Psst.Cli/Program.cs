@@ -1,3 +1,11 @@
 ﻿using MindAttic.Psst.Cli;
 
-return await new PsstCli().RunAsync(args);
+PsstLog.Open();
+try
+{
+    return await new PsstCli().RunAsync(args);
+}
+finally
+{
+    PsstLog.Close();
+}
