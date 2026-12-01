@@ -56,8 +56,9 @@ public static class ContactStore
     /// <summary>
     /// Outcome of a contacts.json read. <see cref="Book"/> is always populated
     /// (falls back to <see cref="ContactBook.Empty"/> on missing/broken file);
-    /// <see cref="Error"/> is non-null only when the file existed but failed
-    /// to parse — letting the CLI surface "your contacts.json is broken"
+    /// <see cref="Error"/> is non-null when malformed entries were skipped
+    /// (the book then holds the good ones, M.PSST-T82) or when the file
+    /// existed but failed to parse — letting the CLI surface "your contacts.json is broken"
     /// instead of silently pretending the user has no contacts.
     /// </summary>
     public sealed record LoadResult(ContactBook Book, string? Error);
@@ -65,7 +66,7 @@ public static class ContactStore
     /// <summary>
     /// Read the contact book and report whether parsing the on-disk file
     /// failed. Missing file is <em>not</em> an error (it's the empty-state
-    /// case); only malformed JSON or I/O failure populates <see cref="LoadResult.Error"/>.
+    /// case); skipped malformed entries, malformed JSON or I/O failure populate <see cref="LoadResult.Error"/>.
     /// </summary>
     public static LoadResult TryLoad()
     {
@@ -76,11 +77,20 @@ public static class ContactStore
             var json = File.ReadAllText(path);
             var doc = JsonSerializer.Deserialize<ContactsFile>(json, JsonOptions);
             var contacts = doc?.Contacts ?? new List<Contact>();
-            // A hand-edited entry with no name or phone would crash every lookup later; say so here.
+            // A hand-edited entry with no name or phone would crash every lookup later: skip it and say
+            // so, keeping every good contact (M.PSST-T64, M.PSST-T82).
+            var good = new List<Contact>();
+            var skipped = new List<int>();
             for (var i = 0; i < contacts.Count; i++)
+            {
                 if (contacts[i] is null || string.IsNullOrWhiteSpace(contacts[i].Name) || string.IsNullOrWhiteSpace(contacts[i].Phone))
-                    return new LoadResult(ContactBook.Empty, $"could not read {path}: contact #{i + 1} has no name or phone");
-            return new LoadResult(new ContactBook(contacts), null);
+                    skipped.Add(i + 1);
+                else
+                    good.Add(contacts[i]);
+            }
+            var warning = skipped.Count == 0 ? null
+                : $"{path}: skipped contact{(skipped.Count == 1 ? "" : "s")} #{string.Join(", #", skipped)} (no name or phone)";
+            return new LoadResult(new ContactBook(good), warning);
         }
         catch (Exception ex)
         {
