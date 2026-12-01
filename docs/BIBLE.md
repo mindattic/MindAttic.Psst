@@ -108,10 +108,14 @@ the instant it lands.
 ### 4.3 Key services — VERBS {#M.PSST-§4.3}
 
 - **`PsstNotifier.NotifyAsync`** — play sound (unless silent) + dispatch SMS concurrently.
-- **`PsstCli.RunAsync` / `WrapAsync` / `TestAsync` / `Ping` / `SoundAsync` / `Contacts` / `SmsAsync` / `ScheduledAsync`**
-  (`MindAttic.Psst.Cli/PsstCli.cs`) — the subcommand handlers.
-- **`PsstCli.ResolveExecutable`** — PATH × PATHEXT resolution so bare `npm`/`yarn` `.cmd` shims launch.
-- **`PsstCli.ParseSmsFlags`** — single-pass flag parser for `--repeat/--interval/--every/--schedule/--start`.
+- **`PsstCli.RunAsync`** (`MindAttic.Psst.Cli/PsstCli.cs`) — dispatch only: the configuration chain, the usage
+  text and one line per command handing it to its handler.
+- **`WrapCommand` / `TestCommand` / `RemindCommand` / `WhenCommand` / `TriggersCommand` / `WatchTickCommand` /
+  `PingCommand` / `SoundCommand` / `ContactsCommand` / `SmsCommand` / `ScheduledCommand`**
+  (`MindAttic.Psst.Cli/Commands/`) — one handler per command (`RunAsync`, or `Run`); `Announcer.NotifyAsync`
+  is the announcement wrap, test and watch-tick share.
+- **`WrapCommand.ResolveExecutable`** — PATH × PATHEXT resolution so bare `npm`/`yarn` `.cmd` shims launch.
+- **`SmsCommand.ParseSmsFlags`** — single-pass flag parser for `--repeat/--interval/--every/--schedule/--start`.
 - **`PsstConfiguration.Load`** — build typed settings from `IConfiguration`.
 - **`PsstSoundPlayer.PlayAsync`** — play the embedded clip (MP3 via NAudio, WAV via SoundPlayer fallback).
 - **`CarrierGateways.BuildFanout` / `Combine` / `NormalizeTo10Digits`** — recipient list math.
@@ -158,7 +162,7 @@ M.PSST-T75.)
 A deferred/scheduled invocation must run the send path, never re-register itself. The launcher
 sets `PSST_FROM_SCHEDULE=1`, `--schedule`/`--start` is stripped from the deferred argv, and the
 implicit-`--schedule now` branch is suppressed when running as a scheduler child.
-(`PsstCli.ParseSmsFlags`, `IsFromScheduler`.)
+(`SmsCommand.ParseSmsFlags`, `IsFromScheduler`.)
 
 ### M.PSST-LAW-6 — Self-cleaning scheduled tasks {#M.PSST-LAW-6}
 A successful scheduled send leaves nothing pending: the launcher `.cmd` cancels its own
@@ -168,7 +172,7 @@ Scheduler job (`scheduler job cancel`) and deletes its JSON sidecar after firing
 ### M.PSST-LAW-7 — Machine-facing values are culture-invariant {#M.PSST-LAW-7}
 Values that cross a process or OS boundary (elapsed time in the SMS body, the Scheduler `--at`
 time/date) are formatted with `CultureInfo.InvariantCulture`, so a comma-decimal locale can't
-emit "1,5s" or a date Scheduler misreads. (`PsstCli.FormatElapsed`.)
+emit "1,5s" or a date Scheduler misreads. (`WrapCommand.FormatElapsed`.)
 
 ## 6. Verified state {#M.PSST-§6}
 
@@ -186,7 +190,7 @@ Evidence captured 2026-10-03 on this working tree.
 - ✅ **Scheduler argv quoting** (`ScheduledTaskRegistrar`) — verified by
   `ScheduledTaskRegistrarTests` (percent-doubling, cmd metacharacter quoting).
 - ✅ **CLI helpers** (`FormatElapsed`, `ResolveExecutable`, usage text naming the real credential
-  chain) — verified by `PsstCliTests`.
+  chain) — verified by `PsstCliTests`, `WrapCommandTests` and `PingCommandTests`.
 - ✅ **Claude Code hooks are code-page safe** (BOM-less `.claude/*.ps1` are ASCII, so Windows
   PowerShell 5.1 output has no mojibake) — verified by `RepoScriptsTests`.
 - 🟡 **End-to-end live SMS delivery** (real carrier gateway) — not covered by an automated test

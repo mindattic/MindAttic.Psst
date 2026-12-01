@@ -72,7 +72,7 @@ M.PSST-T75.)
 A deferred/scheduled invocation must run the send path, never re-register itself. The launcher
 sets `PSST_FROM_SCHEDULE=1`, `--schedule`/`--start` is stripped from the deferred argv, and the
 implicit-`--schedule now` branch is suppressed when running as a scheduler child.
-(`PsstCli.ParseSmsFlags`, `IsFromScheduler`.)
+(`SmsCommand.ParseSmsFlags`, `IsFromScheduler`.)
 
 ### M.PSST-LAW-6 — Self-cleaning scheduled tasks {#M.PSST-LAW-6}
 A successful scheduled send leaves nothing pending: the launcher `.cmd` cancels its own
@@ -82,7 +82,7 @@ Scheduler job (`scheduler job cancel`) and deletes its JSON sidecar after firing
 ### M.PSST-LAW-7 — Machine-facing values are culture-invariant {#M.PSST-LAW-7}
 Values that cross a process or OS boundary (elapsed time in the SMS body, the Scheduler `--at`
 time/date) are formatted with `CultureInfo.InvariantCulture`, so a comma-decimal locale can't
-emit "1,5s" or a date Scheduler misreads. (`PsstCli.FormatElapsed`.)
+emit "1,5s" or a date Scheduler misreads. (`WrapCommand.FormatElapsed`.)
 
 ## 9. Glossary {#M.PSST-§9}
 

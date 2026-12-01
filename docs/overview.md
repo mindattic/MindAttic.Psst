@@ -12,7 +12,7 @@ psst: C:\Program Files\dotnet\dotnet.exe — OK in 12m04s
   ✓ Email-to-SMS: sent to 8/8 (5555550101@tmomail.net, 5555550101@txt.att.net, ...)
 ```
 
-The output shape above comes straight from the CLI's format strings (`PsstCli.WrapAsync` and `Notify`); the same line arrives on your phone as a text. Psst is a command-line tool, so there is no screenshot.
+The output shape above comes straight from the CLI's format strings (`WrapCommand.RunAsync` and `Announcer.NotifyAsync`); the same line arrives on your phone as a text. Psst is a command-line tool, so there is no screenshot.
 
 ## Scope
 
@@ -517,7 +517,9 @@ MindAttic.Psst/
 │   ├── Time/                          DurationParser, TimeOfDayParser
 │   └── PsstNotifier.cs                orchestrates sound + SMS
 ├── MindAttic.Psst.Cli/              # psst.exe front door (net10.0-windows)
-│   ├── PsstCli.cs                     argv parsing, subcommand handlers
+│   ├── PsstCli.cs                     dispatch: configuration chain, usage, one line per command
+│   ├── Commands/                      one handler per command (Wrap, Test, Remind, When, Triggers, WatchTick,
+│   │                                  Ping, Sound, Contacts, Sms, Scheduled) + Announcer
 │   ├── Program.cs                     entry point
 │   └── Scheduling/                    ScheduledTaskRegistrar, ScheduledTaskLister, SchedulerClient (scheduler job)
 ├── MindAttic.Psst.Tests/            # NUnit test project
