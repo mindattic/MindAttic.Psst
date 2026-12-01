@@ -5,7 +5,7 @@ Every tracked source file and the ticket in this repo's tree that accounts for i
 `tickets ledger MindAttic.Psst`. Rows marked `assigned`
 are written by agents and kept on regeneration; a folder row (ending in `/`) covers every file under it.
 
-**Accounted: 42 of 42 files (100%).** Unseated: 0. Unaccounted: 0.
+**Accounted: 41 of 41 files (100%).** Unseated: 0. Unaccounted: 0.
 
 ## Assigned
 
@@ -71,12 +71,13 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `MindAttic.Psst.Cli/Program.cs` | accounted | M.PSST-T73 | assigned |  |
 | `MindAttic.Psst.Cli/PsstCli.cs` | accounted | M.PSST-T76 | assigned |  |
 | `MindAttic.Psst.Cli/PsstCli.When.cs` | accounted | M.PSST-T41 | assigned |  |
-| `MindAttic.Psst.Cli/Scheduling/LegacyTaskMigration.cs` | accounted | M.PSST-T78 | assigned |  |
+| `MindAttic.Psst.Cli/PsstSettings.cs` | accounted | M.PSST-T87 | name |  |
 | `MindAttic.Psst.Cli/Scheduling/ScheduledTaskLister.cs` | accounted | M.PSST-T66 | assigned |  |
 | `MindAttic.Psst.Cli/Scheduling/ScheduledTaskRegistrar.cs` | accounted | M.PSST-T66 | assigned |  |
 | `MindAttic.Psst.Cli/Scheduling/SchedulerClient.cs` | accounted | M.PSST-T66 | assigned |  |
 | `MindAttic.Psst.Cli/Triggers/TriggerCatalog.cs` | accounted | M.PSST-T41 | assigned |  |
 | `MindAttic.Psst.Cli/Triggers/Watch.cs` | accounted | M.PSST-T41 | assigned |  |
+| `MindAttic.Psst.Cli/Workspace.cs` | accounted | M.PSST-T80 | history | M.PSST-T80 |
 | `MindAttic.Psst.Tests/Cli/PsstCliTests.cs` | accounted | M.PSST-T76 | assigned |  |
 | `MindAttic.Psst.Tests/Cli/ScheduledTaskRegistrarTests.cs` | accounted | M.PSST-T66 | assigned |  |
 | `MindAttic.Psst.Tests/Cli/SchedulerSchedulingTests.cs` | accounted | M.PSST-T66 | assigned |  |
@@ -105,7 +106,5 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `MindAttic.Psst/Time/DurationParser.cs` | accounted | M.PSST-T77 | assigned |  |
 | `MindAttic.Psst/Time/ScheduleTimeParser.cs` | accounted | M.PSST-T77 | assigned |  |
 | `MindAttic.Psst/Time/TimeOfDayParser.cs` | accounted | M.PSST-T77 | assigned |  |
-| `privacy.htm` | accounted | M.PSST-T79 | assigned |  |
 | `run.ps1` | accounted | M.PSST-T50 | assigned |  |
-| `terms.htm` | accounted | M.PSST-T79 | assigned |  |
 | `tools/codex.ps1` | accounted | M.PSST-T74 | assigned |  |
