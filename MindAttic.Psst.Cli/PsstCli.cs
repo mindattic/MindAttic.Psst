@@ -83,10 +83,6 @@ public sealed partial class PsstCli
         var configuration = BuildConfiguration();
         var psstConfig = PsstConfiguration.Load(configuration);
 
-        // First run after scheduling moved to WatchDog: re-create any reminder
-        // Psst registered itself, then never again (a marker file says so).
-        await LegacyTaskMigration.RunOnceAsync();
-
         try
         {
             return args[0].ToLowerInvariant() switch

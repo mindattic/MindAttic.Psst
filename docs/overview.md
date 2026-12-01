@@ -304,8 +304,6 @@ Under the hood, `--schedule` (and its alias `--start`):
 
 Psst finds Scheduler's `scheduler.ps1` through the `MINDATTIC_SCHEDULER` environment variable (the script or its folder) if set, else in a `MindAttic.Scheduler` folder beside one of psst's parent folders (the workspace layout), else on `PATH`.
 
-Reminders scheduled by an older Psst (registered by Psst itself at `\MindAttic\Psst\MindAttic.Psst.<id>`) are moved on the first run after upgrading: each one still due is re-created through `scheduler job add --replaces`, which removes the old task, and its launcher is rewritten to cancel its Scheduler job. A marker file `scheduled\.moved-to-watchdog` records that the move is done; if Scheduler can't be reached, the move is retried next run.
-
 ### Inspecting and cancelling scheduled sends
 
 Listing reads Scheduler's job list (`scheduler job list --owner Psst --json`) and enriches each row with the JSON sidecar, so the table shows recipient, message preview, and repeat/interval at a glance.
@@ -526,7 +524,7 @@ MindAttic.Psst/
 ├── MindAttic.Psst.Cli/              # psst.exe front door (net10.0-windows)
 │   ├── PsstCli.cs                     argv parsing, subcommand handlers
 │   ├── Program.cs                     entry point
-│   └── Scheduling/                    ScheduledTaskRegistrar, ScheduledTaskLister, LegacyTaskMigration, SchedulerClient (scheduler job)
+│   └── Scheduling/                    ScheduledTaskRegistrar, ScheduledTaskLister, SchedulerClient (scheduler job)
 ├── MindAttic.Psst.Tests/            # NUnit test project
 ├── docs/
 │   ├── BIBLE.md                       L0: architecture, Laws, verified state

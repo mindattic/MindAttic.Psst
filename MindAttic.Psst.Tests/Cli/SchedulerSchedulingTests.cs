@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text.Json;
 using System.Threading.Tasks;
 using MindAttic.Psst.Cli.Scheduling;
 using NUnit.Framework;
@@ -171,86 +170,5 @@ public class SchedulerSchedulingTests
 
         Environment.SetEnvironmentVariable(SchedulerClient.LocationVariable, Path.Combine(_dir, "nope"));
         Assert.Throws<FileNotFoundException>(() => SchedulerClient.LocateScript());
-    }
-
-    // ---- One-time move of reminders Psst registered itself ----
-
-    private string WriteLegacy(string id, DateTime fireTime)
-    {
-        var launcher = Path.Combine(_dir, $"{id}.cmd");
-        File.WriteAllText(launcher, string.Join("\r\n",
-            "@echo off", "chcp 65001 >nul", "set PSST_FROM_SCHEDULE=1",
-            "\"C:\\tools\\psst.exe\" sms jordan hi", "set PSST_EXIT=%ERRORLEVEL%",
-            $"schtasks /Delete /TN \"MindAttic\\Psst\\MindAttic.Psst.{id}\" /F >nul 2>nul",
-            $"del /Q \"{Path.Combine(_dir, id + ".json")}\" >nul 2>nul", "exit /b %PSST_EXIT%") + "\r\n");
-        File.WriteAllText(Path.Combine(_dir, $"{id}.json"), JsonSerializer.Serialize(new
-        {
-            id,
-            taskName = $@"MindAttic\Psst\MindAttic.Psst.{id}",
-            fireTime = fireTime.ToString("o"),
-            launcherPath = launcher,
-            recipient = "jordan",
-            message = "hi",
-            repeat = 1,
-            intervalSeconds = 0,
-        }));
-        return launcher;
-    }
-
-    [Test]
-    public async Task Migrate_RecreatesDueRemindersThroughSchedulerAndRetiresTheOldTask()
-    {
-        var now = new DateTime(2026, 10, 18, 12, 0, 0);
-        var due = WriteLegacy("due111", now.AddHours(3));
-        WriteLegacy("past22", now.AddHours(-3));
-
-        var failures = await LegacyTaskMigration.MigrateAsync(_dir, now);
-
-        Assert.That(failures, Is.Empty);
-        var add = _calls.Single();
-        Assert.That(add.Take(3), Is.EqualTo(new[] { "job", "add", "due111" }));
-        Assert.That(add, Does.Contain("--replaces"));
-        Assert.That(add[Array.IndexOf(add, "--replaces") + 1], Is.EqualTo(@"\MindAttic\Psst\MindAttic.Psst.due111"));
-        Assert.That(add[Array.IndexOf(add, "--at") + 1], Is.EqualTo(now.AddHours(3).ToString("yyyy-MM-ddTHH:mm:ss")));
-
-        var launcher = File.ReadAllText(due);
-        Assert.That(launcher, Does.Not.Contain("schtasks"));
-        Assert.That(launcher, Does.Contain("job cancel due111 --owner Psst >nul 2>nul"));
-        Assert.That(launcher, Does.Contain("\"C:\\tools\\psst.exe\" sms jordan hi"));
-
-        using var sidecar = JsonDocument.Parse(File.ReadAllText(Path.Combine(_dir, "due111.json")));
-        Assert.That(sidecar.RootElement.GetProperty("taskName").GetString(), Is.EqualTo(@"\MindAttic\Scheduler\Psst\due111"));
-        Assert.That(sidecar.RootElement.GetProperty("message").GetString(), Is.EqualTo("hi"));
-
-        // Already moved: a second pass has nothing left to do.
-        _calls.Clear();
-        Assert.That(await LegacyTaskMigration.MigrateAsync(_dir, now), Is.Empty);
-        Assert.That(_calls, Is.Empty);
-    }
-
-    [Test]
-    public async Task RunOnce_WritesItsMarkerOnlyWhenEveryReminderMoved()
-    {
-        WriteLegacy("due333", DateTime.Now.AddHours(3));
-        SchedulerClient.Runner = args =>
-        {
-            _calls.Add(args.ToArray());
-            return Task.FromResult(new SchedulerClient.Result(1, "", "scheduler: boom"));
-        };
-
-        await LegacyTaskMigration.RunOnceAsync(_dir);
-        Assert.That(File.Exists(Path.Combine(_dir, ".moved-to-watchdog")), Is.False);
-
-        SchedulerClient.Runner = args =>
-        {
-            _calls.Add(args.ToArray());
-            return Task.FromResult(new SchedulerClient.Result(0, "", ""));
-        };
-        await LegacyTaskMigration.RunOnceAsync(_dir);
-        Assert.That(File.Exists(Path.Combine(_dir, ".moved-to-watchdog")), Is.True);
-
-        _calls.Clear();
-        await LegacyTaskMigration.RunOnceAsync(_dir);
-        Assert.That(_calls, Is.Empty);
     }
 }

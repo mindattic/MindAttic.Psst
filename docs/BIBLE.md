@@ -121,7 +121,6 @@ the instant it lands.
 - **`DurationParser.TryParse/Format`** (`MindAttic.Psst/Time/DurationParser.cs`) — `30s/5m/2h/1d` durations.
 - **`TimeOfDayParser.TryParse`** (`MindAttic.Psst/Time/TimeOfDayParser.cs`) — next-occurrence wall-clock times.
 - **`ScheduledTaskRegistrar.RegisterAsync`** (`MindAttic.Psst.Cli/Scheduling/ScheduledTaskRegistrar.cs`) — register a deferred send as a Scheduler job (`scheduler job add`, via `SchedulerClient`).
-- **`LegacyTaskMigration.RunOnceAsync`** (`MindAttic.Psst.Cli/Scheduling/LegacyTaskMigration.cs`) — first run after the switch: move reminders Psst registered itself onto Scheduler.
 - **`ScheduledTaskLister.ListAsync/CancelAsync`** (`MindAttic.Psst.Cli/Scheduling/ScheduledTaskLister.cs`) — enumerate/cancel pending sends.
 
 ## 5. The Laws {#M.PSST-§5}
