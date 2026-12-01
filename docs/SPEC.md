@@ -107,4 +107,4 @@ bucket: mail login, contacts); scheduled jobs — **MindAttic.Scheduler** (defer
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-11-30 | Specification written from BIBLE, RELEASE, the code and the ticket history; MS-77 confirmed as the finished product | MAT-T394 |
-| 2026-11-30 | MAT-T462 source-to-sea pass: 3 renamed, 1 bucket epic dissolved (M.PSST-T54, with T55 and T56), 3 requires added, 0 platform re-points | MAT-T465 |
+| 2026-11-30 | MAT-T462 single-source pass: 3 renamed, 1 bucket epic dissolved (M.PSST-T54, with T55 and T56), 3 requires added, 0 platform re-points | MAT-T465 |
