@@ -134,7 +134,7 @@ public static class TriggerCatalog
             (_, _) => AppFingerprint("MindAttic.Orchestrator"),
             _ => "MindAttic.Orchestrator was redeployed.");
         Add("AppRedeployed", ["AppDeployed", "AppInstalled"], "<app folder name or path>", 1, 1, TriggerKind.Change,
-            "A new build of that installed app landed (its folder under C:\\Apps, or any folder or file path).",
+            "A new build of that installed app landed (its folder under R:\\MindAttic\\Apps, or any folder or file path).",
             (a, _) => AppFingerprint(a[0]),
             a => $"{a[0]} was redeployed.");
         Add("ProcessStarted", ["ProcessRunning"], "<name or pid>", 1, 1, TriggerKind.Condition,
@@ -329,17 +329,24 @@ public static class TriggerCatalog
 
     // ── Installs, files, disks, repos ────────────────────────────────────────
 
-    /// <summary>Where apps are installed: <c>MINDATTIC_APPS</c>, else <c>C:\Apps</c>.</summary>
+    /// <summary>Where apps are installed: <c>MINDATTIC_APPS</c>, else <c>R:\MindAttic\Apps</c>, the folder
+    /// every repo's run.ps1 deploys to (M.PSST-T81).</summary>
     internal static string AppsRoot() =>
-        Environment.GetEnvironmentVariable("MINDATTIC_APPS") is { Length: > 0 } root ? root : @"C:\Apps";
+        Environment.GetEnvironmentVariable("MINDATTIC_APPS") is { Length: > 0 } root ? root : @"R:\MindAttic\Apps";
 
     private static TriggerProbe AppFingerprint(string app)
     {
-        var path = File.Exists(app) || Directory.Exists(app) ? app : Path.Combine(AppsRoot(), app);
-        if (!File.Exists(path) && !Directory.Exists(path) && Directory.Exists(Path.Combine(AppsRoot(), "MindAttic." + app)))
-            path = Path.Combine(AppsRoot(), "MindAttic." + app);
+        // A bare name is an installed app first: from the workspace root, "MindAttic.Orchestrator" is
+        // also the repo's folder, which is not what was deployed (M.PSST-T81).
+        var installed = new[] { app, "MindAttic." + app }.Select(n => Path.Combine(AppsRoot(), n)).FirstOrDefault(Directory.Exists);
+        var path = installed is not null && app.IndexOfAny(['\\', '/']) < 0 ? installed
+            : File.Exists(app) || Directory.Exists(app) ? app
+            : installed ?? Path.Combine(AppsRoot(), app);
         if (File.Exists(path)) return PathFingerprint(path);
         if (!Directory.Exists(path)) return TriggerProbe.Failed($"no installed app '{app}' under {AppsRoot()}, and no such path");
+        // An app under the apps root keeps Debug and Release side by side; a redeploy is the standalone
+        // Release copy changing (M.PSST-T81).
+        if (Directory.Exists(Path.Combine(path, "Release"))) path = Path.Combine(path, "Release");
         try
         {
             // The programs themselves, not logs or settings the app writes while it runs.
