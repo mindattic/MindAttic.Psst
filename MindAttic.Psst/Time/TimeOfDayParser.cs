@@ -111,14 +111,4 @@ public static class TimeOfDayParser
             : todayCandidate.AddDays(1);
         return true;
     }
-
-    /// <summary>
-    /// Strict variant of <see cref="TryParse"/> — throws
-    /// <see cref="FormatException"/> on malformed input.
-    /// </summary>
-    public static DateTime Parse(string input, DateTime now) =>
-        TryParse(input, now, out var when)
-            ? when
-            : throw new FormatException(
-                $"invalid time: '{input}'. Expected like '10:30am', '2:30pm', '10:30', '22:30', or '10am'.");
 }

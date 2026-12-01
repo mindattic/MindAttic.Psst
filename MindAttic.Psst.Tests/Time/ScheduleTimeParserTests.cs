@@ -77,8 +77,9 @@ public class ScheduleTimeParserTests
     }
 
     [Test]
-    public void Parse_ThrowsFormatExceptionOnPast()
+    public void TryParse_RefusesThePastWithAReason()
     {
-        Assert.Throws<FormatException>(() => ScheduleTimeParser.Parse("2020-01-01", Now));
+        Assert.That(ScheduleTimeParser.TryParse("2020-01-01", Now, out _, out var error), Is.False);
+        Assert.That(error, Is.Not.Empty);
     }
 }

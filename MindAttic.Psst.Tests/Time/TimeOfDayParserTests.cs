@@ -91,8 +91,8 @@ public class TimeOfDayParserTests
     }
 
     [Test]
-    public void Parse_ThrowsOnGarbage()
+    public void TryParse_RefusesGarbage()
     {
-        Assert.Throws<FormatException>(() => TimeOfDayParser.Parse("nope", Now));
+        Assert.That(TimeOfDayParser.TryParse("nope", Now, out _), Is.False);
     }
 }

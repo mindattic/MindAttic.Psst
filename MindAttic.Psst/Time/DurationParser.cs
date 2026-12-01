@@ -88,18 +88,6 @@ public static class DurationParser
     }
 
     /// <summary>
-    /// Strict variant of <see cref="TryParse"/> — throws
-    /// <see cref="FormatException"/> on malformed input. Useful when the
-    /// caller has already validated upstream and only the success path is
-    /// expected.
-    /// </summary>
-    public static TimeSpan Parse(string input) =>
-        TryParse(input, out var d)
-            ? d
-            : throw new FormatException(
-                $"invalid duration: '{input}'. Expected like '30s', '5m', '2h', '1d', or a bare integer (seconds).");
-
-    /// <summary>
     /// Produce a short, human-readable rendering of <paramref name="t"/>
     /// using the same suffix grammar this parser accepts. Chooses the
     /// largest exact unit when possible, falling back to seconds for

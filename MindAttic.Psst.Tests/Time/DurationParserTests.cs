@@ -63,9 +63,9 @@ public class DurationParserTests
     }
 
     [Test]
-    public void Parse_ThrowsOnGarbage()
+    public void TryParse_RefusesGarbage()
     {
-        Assert.Throws<FormatException>(() => DurationParser.Parse("nope"));
+        Assert.That(DurationParser.TryParse("nope", out _), Is.False);
     }
 
     [TestCase(30,        "30s")]

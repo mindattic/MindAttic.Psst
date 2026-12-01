@@ -53,10 +53,6 @@ public static class ScheduleTimeParser
         return false;
     }
 
-    /// <summary>Strict variant: throws <see cref="FormatException"/> with the reason.</summary>
-    public static DateTime Parse(string input, DateTime now) =>
-        TryParse(input, now, out var when, out var error) ? when : throw new FormatException(error);
-
     private static bool LooksDated(string s) =>
         s.Length >= 8 && char.IsDigit(s[0]) && char.IsDigit(s[1]) && char.IsDigit(s[2]) && char.IsDigit(s[3]) && s[4] == '-';
 
