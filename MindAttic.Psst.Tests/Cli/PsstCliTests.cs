@@ -125,7 +125,8 @@ public class PsstCliTests
 
         var text = sw.ToString();
         Assert.That(text, Does.Not.Contain("User Secrets").IgnoreCase);
-        var order = new[] { "vault files", "appsettings.json", @"Psst\settings.json", "env vars" }
+        Assert.That(text, Does.Not.Contain("appsettings.json"), "no settings from the current folder (M.PSST-T83)");
+        var order = new[] { "vault files", @"Psst\settings.json", "env vars" }
             .Select(s => text.IndexOf(s, StringComparison.Ordinal)).ToArray();
         Assert.That(order, Is.All.GreaterThanOrEqualTo(0));
         Assert.That(order, Is.EqualTo(order.OrderBy(i => i))); // lowest -> highest precedence, as BuildConfiguration adds them

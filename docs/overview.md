@@ -106,7 +106,7 @@ psst scheduled [list|cancel|clear]         Inspect / cancel pending scheduled se
 psst pending                               Alias for `psst scheduled`.
 ```
 
-Running `psst` with no arguments, or `psst -h` / `--help` / `help` / `/?`, prints the built-in usage summary (`PsstCli.PrintUsage`), ending with the credential chain in precedence order (vault files, `./appsettings.json`, `%APPDATA%\MindAttic\Psst\settings.json`, environment variables).
+Running `psst` with no arguments, or `psst -h` / `--help` / `help` / `/?`, prints the built-in usage summary (`PsstCli.PrintUsage`), ending with the credential chain in precedence order (vault files, `%APPDATA%\MindAttic\Psst\settings.json`, environment variables).
 
 ### Global flags
 
@@ -397,7 +397,6 @@ Psst reads from several sources, lowest to highest precedence:
 | Source | Path | Notes |
 |---|---|---|
 | Vault file | `%APPDATA%\MindAttic\Notifications\providers.json` | canonical credential store |
-| `appsettings.json` | `.\appsettings.json` (current directory) | optional, legacy |
 | settings.json | `%APPDATA%\MindAttic\Psst\settings.json` | primary, outside the repo |
 | Environment variables | `MindAttic__Vault__Notifications__*` | CI and container overrides |
 
@@ -558,7 +557,7 @@ Because Psst sends SMS, the repo ships the plain static pages carriers and SMS-r
 - Carrier gateway: a per-carrier email domain (for example `vtext.com`) that delivers email as SMS.
 - Sidecar: the JSON metadata file written next to a scheduled launcher `.cmd` so `psst scheduled` can render a meaningful listing.
 - Launcher: the self-cancelling `.cmd` a Scheduler job runs to perform a deferred send.
-- Vault chain: the MindAttic.Vault `IConfiguration` source order (vault files, appsettings, `%APPDATA%` settings.json, environment variables) that credentials resolve through.
+- Vault chain: the MindAttic.Vault `IConfiguration` source order (vault files, `%APPDATA%` settings.json, environment variables; never an appsettings.json from the current folder) that credentials resolve through.
 - `PSST_FROM_SCHEDULE`: environment marker set by the launcher so a deferred send does not re-schedule itself.
 - `PSST_VIA`: environment variable that overrides transport selection for one send.
 

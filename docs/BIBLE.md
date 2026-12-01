@@ -233,6 +233,6 @@ Anything not meeting all five is `🟡 partial` or `⬜ planned` — never `✅`
 - **Launcher** — the self-cancelling `.cmd` a Scheduler job runs to perform a deferred send
   ([M.PSST-LAW-6](#M.PSST-LAW-6)).
 - **Vault chain** — the `MindAttic.Vault` `IConfiguration` source order (vault files →
-  appsettings → `%APPDATA%` settings.json → env vars) credentials resolve through.
+  `%APPDATA%` settings.json → env vars; never an appsettings.json from the current folder) credentials resolve through.
 - **PSST_FROM_SCHEDULE** — env marker set by the launcher so a deferred send doesn't recursively
   re-schedule itself ([M.PSST-LAW-5](#M.PSST-LAW-5)).

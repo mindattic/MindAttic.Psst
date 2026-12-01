@@ -113,7 +113,6 @@ public sealed partial class PsstCli
     ///     <c>AddMindAtticVaultFiles()</c> — legacy <c>%APPDATA%/MindAttic/&lt;bucket&gt;/providers.json</c>
     ///     (LLM, Brokers, etc.). A no-op for Psst-only users; lets shared family secrets flow in if present.
     ///   </description></item>
-    ///   <item><description><c>./appsettings.json</c> from the working directory (optional, legacy).</description></item>
     ///   <item><description><c>%APPDATA%/MindAttic/Psst/settings.json</c> — primary Psst config, lives outside the repo.</description></item>
     ///   <item><description>Environment variables — final override, useful for CI / containers.</description></item>
     /// </list>
@@ -125,13 +124,11 @@ public sealed partial class PsstCli
         // 1. Vault file source (legacy %APPDATA%\MindAttic\<bucket>\providers.json).
         builder.AddMindAtticVaultFiles();
 
-        // 2. Legacy CWD appsettings.json.
-        builder.AddJsonFile("appsettings.json", optional: true, reloadOnChange: false);
-
-        // 3. Primary settings.json under %APPDATA%\MindAttic\Psst.
+        // 2. Primary settings.json under %APPDATA%\MindAttic\Psst. Never an appsettings.json from the
+        //    current folder: psst -- <cmd> runs inside other projects, whose settings are not Psst's (M.PSST-T83).
         builder.AddJsonFile(PsstConfigurationSources.GetSettingsPath(), optional: true, reloadOnChange: false);
 
-        // 4. Environment variables (highest priority).
+        // 3. Environment variables (highest priority).
         builder.AddEnvironmentVariables();
 
         return builder.Build();
@@ -366,7 +363,6 @@ public sealed partial class PsstCli
         return
         [
             $"  {SourceMark(File.Exists(vaultPath))} vault file:     {vaultPath}",
-            $"  {SourceMark(File.Exists("appsettings.json"))} appsettings:    .{Path.DirectorySeparatorChar}appsettings.json",
             $"  {SourceMark(File.Exists(settingsPath))} settings.json:  {settingsPath}",
             "  · env vars:      MindAttic__Vault__Notifications__*",
         ];
@@ -1092,7 +1088,7 @@ public sealed partial class PsstCli
     internal const string CredentialChainHelp =
         """
         Credentials come from the MindAttic.Vault chain (lowest -> highest precedence):
-          vault files (%APPDATA%\MindAttic\<bucket>\providers.json), ./appsettings.json,
+          vault files (%APPDATA%\MindAttic\<bucket>\providers.json),
           %APPDATA%\MindAttic\Psst\settings.json, env vars (MindAttic__Vault__Notifications__*).
         Section: MindAttic:Vault:Notifications. `psst ping` shows which sources exist.
         """;
