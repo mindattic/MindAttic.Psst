@@ -5,7 +5,7 @@ Every tracked source file and the ticket in this repo's tree that accounts for i
 `tickets ledger MindAttic.Psst`. Rows marked `assigned`
 are written by agents and kept on regeneration; a folder row (ending in `/`) covers every file under it.
 
-**Accounted: 53 of 53 files (100%).** Unseated: 0. Unaccounted: 0.
+**Accounted: 55 of 55 files (100%).** Unseated: 0. Unaccounted: 0.
 
 ## Assigned
 
@@ -93,6 +93,7 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `MindAttic.Psst.Cli/Commands/WrapCommand.cs` | accounted | M.PSST-T62 | assigned |  |
 | `MindAttic.Psst.Cli/Program.cs` | accounted | M.PSST-T73 | assigned |  |
 | `MindAttic.Psst.Cli/PsstCli.cs` | accounted | M.PSST-T73 | assigned |  |
+| `MindAttic.Psst.Cli/PsstLog.cs` | accounted | M.PSST-T17 | assigned |  |
 | `MindAttic.Psst.Cli/PsstSettings.cs` | accounted | M.PSST-T87 | name |  |
 | `MindAttic.Psst.Cli/Scheduling/ScheduledTaskLister.cs` | accounted | M.PSST-T66 | assigned |  |
 | `MindAttic.Psst.Cli/Scheduling/ScheduledTaskRegistrar.cs` | accounted | M.PSST-T66 | assigned |  |
@@ -110,6 +111,7 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `MindAttic.Psst.Tests/Configuration/PsstConfigurationTests.cs` | accounted | M.PSST-T72 | assigned |  |
 | `MindAttic.Psst.Tests/Contacts/ContactTests.cs` | accounted | M.PSST-T64 | assigned |  |
 | `MindAttic.Psst.Tests/FixtureLifeCycle.cs` | accounted | M.PSST-T73 | assigned |  |
+| `MindAttic.Psst.Tests/LogFixture.cs` | accounted | M.PSST-T17 | assigned |  |
 | `MindAttic.Psst.Tests/NotifyResultTests.cs` | accounted | M.PSST-T61 | assigned |  |
 | `MindAttic.Psst.Tests/PsstNotifierTests.cs` | accounted | M.PSST-T61 | assigned |  |
 | `MindAttic.Psst.Tests/RepoScriptsTests.cs` | accounted | M.PSST-T74 | assigned |  |
