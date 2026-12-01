@@ -86,16 +86,14 @@ the instant it lands.
 ### 4.2 Domain model — NOUNS {#M.PSST-§4.2}
 
 - **`PsstNotifier`** (`MindAttic.Psst/PsstNotifier.cs`) — orchestrates one notification: runs
-  sound + SMS concurrently, dispatches via the chosen transport, returns a `NotifyResult`.
-- **`NotifyResult`** — snapshot of one notify call (`Sound`, `SmsAttempts`).
+  sound + SMS concurrently, dispatches through the email-to-SMS transport, returns a `NotifyResult`.
+- **`NotifyResult`** — snapshot of one notify call (`Sound`, `Sms`).
 - **`ISmsClient` / `SmsResult`** (`MindAttic.Psst/Sms/ISmsClient.cs`) — single-shot SMS
   dispatcher contract + its outcome record.
 - **`EmailSmsClient`** (`MindAttic.Psst/Sms/EmailSmsClient.cs`) — MailKit SMTP transport that
   delivers through carrier email-to-SMS gateways.
 - **`CarrierGateways`** (`MindAttic.Psst/Sms/CarrierGateways.cs`) — US carrier gateway catalog +
   phone normalization + recipient fan-out/combine helpers.
-- **`PsstVia` / `PsstViaResolver`** (`MindAttic.Psst/PsstVia.cs`) — transport enum + precedence
-  resolver (`PSST_VIA` env var > contact default > project default Email).
 - **`PsstConfiguration` / `EmailSettings`** (`MindAttic.Psst/Configuration/PsstConfiguration.cs`)
   — strongly-typed settings loaded from the Vault `IConfiguration` chain, with partial-config
   diagnostics.
@@ -114,7 +112,6 @@ the instant it lands.
   (`MindAttic.Psst.Cli/PsstCli.cs`) — the subcommand handlers.
 - **`PsstCli.ResolveExecutable`** — PATH × PATHEXT resolution so bare `npm`/`yarn` `.cmd` shims launch.
 - **`PsstCli.ParseSmsFlags`** — single-pass flag parser for `--repeat/--interval/--every/--schedule/--start`.
-- **`PsstViaResolver.Resolve`** — apply transport precedence for one send (env var > contact default > Email).
 - **`PsstConfiguration.Load`** — build typed settings from `IConfiguration`.
 - **`PsstSoundPlayer.PlayAsync`** — play the embedded clip (MP3 via NAudio, WAV via SoundPlayer fallback).
 - **`CarrierGateways.BuildFanout` / `Combine` / `NormalizeTo10Digits`** — recipient list math.
@@ -152,10 +149,10 @@ recipient's number. Duplicate buzzes are an acceptable price for guaranteed deli
 gateways silently drop. (`CarrierGateways`.)
 
 ### M.PSST-LAW-4 — One transport per send, no send-time fallback {#M.PSST-LAW-4}
-Each send resolves to exactly one transport via the `PsstViaResolver` precedence chain
-(`PSST_VIA` env var > contact default > project default Email). The notifier never silently
-tries a second transport after the chosen one is configured. (`PsstNotifier.BuildClients`,
-`PsstViaResolver.Resolve`.)
+Each send goes through the one transport Psst has, email-to-SMS; there is no transport choice
+and the notifier never tries a second channel when the send fails. A second transport, if one is
+ever added, comes with its own selection and this law is revisited then. (`PsstNotifier.BuildClient`,
+M.PSST-T75.)
 
 ### M.PSST-LAW-5 — Don't recursively re-schedule {#M.PSST-LAW-5}
 A deferred/scheduled invocation must run the send path, never re-register itself. The launcher
@@ -220,10 +217,9 @@ Anything not meeting all five is `🟡 partial` or `⬜ planned` — never `✅`
 ## 9. Glossary {#M.PSST-§9}
 
 - **Wrap** — `psst -- <command>`: run a command to completion and notify on exit.
-- **Transport (via)** — the channel a send uses. Currently only `email` (carrier email-to-SMS).
-  `ISmsClient`, `PsstVia`, `PsstViaResolver` and `PsstNotifier.BuildClients` keep their abstraction
-  shape so another transport is added as an enum value, a `TryParse` branch and a `BuildClients`
-  case. `PSST_VIA` or a contact `defaultVia` with an unrecognised value falls through to `email`.
+- **Transport** — the channel a send uses: only email-to-SMS (`EmailSmsClient` behind
+  `ISmsClient`). The Twilio-era transport choice (`PsstVia`, `PSST_VIA`, a contact `defaultVia`)
+  was removed in M.PSST-T75; a `defaultVia` left in an old contacts.json is ignored.
 - **Fanout** — sending one email-to-SMS message to every known US carrier gateway for a number,
   since the carrier is unknown ([M.PSST-LAW-3](#M.PSST-LAW-3)).
 - **Carrier gateway** — a per-carrier email domain (e.g. `vtext.com`) that delivers email as SMS.

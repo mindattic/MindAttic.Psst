@@ -157,12 +157,12 @@ Contacts persist to `%APPDATA%\MindAttic\Psst\contacts.json`:
 {
   "contacts": [
     { "name": "Jordan", "phone": "+15555550123" },
-    { "name": "Alice",  "phone": "+15551234567", "defaultVia": "email" }
+    { "name": "Alice",  "phone": "+15551234567" }
   ]
 }
 ```
 
-`defaultVia` is optional; today the only valid value is `"email"` (the sole transport, see [Transport selection](#transport-selection)).
+A `defaultVia` left in an older contacts.json is ignored (see [Transport](#transport)).
 
 ### psst sms
 
@@ -371,7 +371,7 @@ On a non-Windows host, `PsstSoundPlayer.PlayAsync` returns a failure (`"not wind
 
 ### SMS transport and carrier fanout
 
-Psst has exactly one SMS transport (`PsstVia.Email`). It works by emailing the recipient's number, formatted as an address, at every known US carrier's email-to-SMS gateway domain:
+Psst has exactly one SMS transport, email-to-SMS (`EmailSmsClient`). It works by emailing the recipient's number, formatted as an address, at every known US carrier's email-to-SMS gateway domain:
 
 | Carrier (and MVNOs) | Gateway domain |
 |---|---|
@@ -465,13 +465,9 @@ All email and recipient settings live under one `IConfiguration` section, `MindA
 
 `PsstConfiguration.Load` returns `Email: null` if any of `smtpHost`, `username`, `password` or `from` is missing (all four missing means silently unconfigured; one to three missing appends an entry to `Errors`, surfaced by `psst ping`). It also flags "email is configured but neither `toEmail` nor `to` is set" when you have wired SMTP credentials but forgot a recipient.
 
-### Transport selection
+### Transport
 
-`PsstVia` is currently a single-member enum (`Email`). The abstraction (`ISmsClient`, `PsstVia`, `PsstViaResolver`, `PsstNotifier.BuildClients`) is kept general so a future transport slots in without a rewrite (see [M.PSST-LAW-4](BIBLE.md#M.PSST-LAW-4)), but today every code path resolves to `email`. Precedence, highest to lowest:
-
-1. The `PSST_VIA` environment variable (only `email`, case-insensitive, is recognised; anything else falls through).
-2. The target contact's `defaultVia` (set in `contacts.json`).
-3. The project default, `email`.
+Every send goes by email-to-SMS; there is nothing to choose and no fallback (see [M.PSST-LAW-4](BIBLE.md#M.PSST-LAW-4)). The Twilio-era choice (`PsstVia`, the `PSST_VIA` environment variable and a contact's `defaultVia`) was removed in M.PSST-T75: `PSST_VIA` is no longer read and a `defaultVia` in contacts.json is ignored.
 
 ### Contact book storage
 
@@ -519,8 +515,7 @@ MindAttic.Psst/
 │   ├── Sms/                           ISmsClient, EmailSmsClient (MailKit), CarrierGateways
 │   ├── Sound/                         PsstSoundPlayer + embedded icq-uh-oh.mp3 / .wav
 │   ├── Time/                          DurationParser, TimeOfDayParser
-│   ├── PsstNotifier.cs                orchestrates sound + SMS
-│   └── PsstVia.cs                     transport enum + PsstViaResolver
+│   └── PsstNotifier.cs                orchestrates sound + SMS
 ├── MindAttic.Psst.Cli/              # psst.exe front door (net10.0-windows)
 │   ├── PsstCli.cs                     argv parsing, subcommand handlers
 │   ├── Program.cs                     entry point
@@ -543,15 +538,13 @@ MindAttic.Psst/
 ## Glossary
 
 - Wrap: `psst -- <command>`, run a command to completion and notify on exit.
-- Transport (via): the channel a send uses. Currently only `email` (carrier email-to-SMS); `PsstVia` and `PsstViaResolver` are shaped for future alternatives.
+- Transport: the channel a send uses; only email-to-SMS.
 - Fanout: sending one email-to-SMS message to every known US carrier gateway for a number, since the carrier is unknown.
 - Carrier gateway: a per-carrier email domain (for example `vtext.com`) that delivers email as SMS.
 - Sidecar: the JSON metadata file written next to a scheduled launcher `.cmd` so `psst scheduled` can render a meaningful listing.
 - Launcher: the self-cancelling `.cmd` a Scheduler job runs to perform a deferred send.
 - Vault chain: the MindAttic.Vault `IConfiguration` source order (vault files, `%APPDATA%` settings.json, environment variables; never an appsettings.json from the current folder) that credentials resolve through.
 - `PSST_FROM_SCHEDULE`: environment marker set by the launcher so a deferred send does not re-schedule itself.
-- `PSST_VIA`: environment variable that overrides transport selection for one send.
-
 ## Documentation
 
 - [docs/BIBLE.md](BIBLE.md): architecture, rationale, the project's Laws and verified build/test evidence.

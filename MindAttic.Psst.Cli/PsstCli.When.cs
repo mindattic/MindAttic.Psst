@@ -242,7 +242,7 @@ public sealed partial class PsstCli
             {
                 var result = await Notify(config, watch.Announcement(def, probe), watch.Silent);
                 // Unsent (SMTP down, say): left as it was, so the next look tries again.
-                if (result.AnySmsSent)
+                if (result.SmsSent)
                 {
                     watch.Fired(def, probe, now);
                     if (!watch.KeepsGoing(def))
@@ -254,7 +254,7 @@ public sealed partial class PsstCli
                     }
                 }
                 else watch.LastError = "not sent, trying again at the next look: " +
-                    (result.SmsAttempts.Count > 0 ? string.Join("; ", result.SmsAttempts.Select(a => (a.Detail ?? "no detail").ReplaceLineEndings(" "))) : "no transport is configured (psst ping)");
+                    (result.Sms is { } sms ? (sms.Detail ?? "no detail").ReplaceLineEndings(" ") : "no transport is configured (psst ping)");
             }
             else if (!probe.Ok) Console.Error.WriteLine($"{watch.Describe()}: {probe.Detail}");
 

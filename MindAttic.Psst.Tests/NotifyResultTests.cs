@@ -8,44 +8,32 @@ using NUnit.Framework;
 public class NotifyResultTests
 {
     [Test]
-    public void AnySmsSent_FalseWhenEmpty()
+    public void SmsSent_FalseWhenNoTransport()
     {
-        var r = new NotifyResult(null, Array.Empty<SmsResult>());
-        Assert.That(r.AnySmsSent, Is.False);
-        Assert.That(r.FirstSuccess, Is.Null);
+        var r = new NotifyResult(null, null);
+        Assert.That(r.SmsSent, Is.False);
         Assert.That(r.SoundPlayed, Is.False);
     }
 
     [Test]
-    public void AnySmsSent_FalseWhenAllFailed()
+    public void SmsSent_FalseWhenTheSendFailed()
     {
-        var r = new NotifyResult(PsstPlayResult.Ok("MP3"), new[]
-        {
-            new SmsResult(false, "Transport-A", "401"),
-            new SmsResult(false, "Email-to-SMS", "smtp boom"),
-        });
-        Assert.That(r.AnySmsSent, Is.False);
-        Assert.That(r.FirstSuccess, Is.Null);
+        var r = new NotifyResult(PsstPlayResult.Ok("MP3"), new SmsResult(false, "Email-to-SMS", "smtp boom"));
+        Assert.That(r.SmsSent, Is.False);
         Assert.That(r.SoundPlayed, Is.True);
     }
 
     [Test]
-    public void FirstSuccess_ReturnsFirstSuccessfulAttempt()
+    public void SmsSent_TrueWhenTheSendSucceeded()
     {
-        var second = new SmsResult(true, "Email-to-SMS", "sent");
-        var r = new NotifyResult(PsstPlayResult.Ok("MP3"), new[]
-        {
-            new SmsResult(false, "Transport-A", "401"),
-            second,
-        });
-        Assert.That(r.AnySmsSent, Is.True);
-        Assert.That(r.FirstSuccess, Is.SameAs(second));
+        var r = new NotifyResult(PsstPlayResult.Ok("MP3"), new SmsResult(true, "Email-to-SMS", "sent"));
+        Assert.That(r.SmsSent, Is.True);
     }
 
     [Test]
     public void SoundPlayed_FalseWhenSoundFailed()
     {
-        var r = new NotifyResult(PsstPlayResult.Fail("no audio"), Array.Empty<SmsResult>());
+        var r = new NotifyResult(PsstPlayResult.Fail("no audio"), null);
         Assert.That(r.SoundPlayed, Is.False);
     }
 }

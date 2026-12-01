@@ -15,15 +15,10 @@ using MindAttic.Psst.Configuration;
 /// {
 ///   "contacts": [
 ///     { "name": "Ryan",  "phone": "+19203764617" },
-///     { "name": "Alice", "phone": "+15551234567", "defaultVia": "email" }
+///     { "name": "Alice", "phone": "+15551234567" }
 ///   ]
 /// }
 /// </code>
-/// <para>
-/// <c>defaultVia</c> is optional and serialized as the lowercase
-/// <see cref="PsstVia"/> name; omitted or null means "no per-contact
-/// preference" (falls back to the project default).
-/// </para>
 /// </summary>
 public static class ContactStore
 {
@@ -33,13 +28,6 @@ public static class ContactStore
         PropertyNameCaseInsensitive = true,
         WriteIndented = true,
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        Converters =
-        {
-            // Serialize PsstVia as a lowercase string ("email") so the
-            // on-disk schema stays human-editable and matches the values
-            // PsstViaResolver accepts.
-            new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false),
-        },
     };
 
     /// <summary>Full path to <c>%APPDATA%\MindAttic\Psst\contacts.json</c>.</summary>

@@ -422,10 +422,7 @@ public sealed partial class PsstCli
         var nameWidth = book.Contacts.Max(c => c.Name.Length);
         var phoneWidth = book.Contacts.Max(c => c.Phone.Length);
         foreach (var c in book.Contacts)
-        {
-            var viaSuffix = c.DefaultVia is { } dv ? $"  [via {PsstViaResolver.Format(dv)}]" : "";
-            Console.WriteLine($"  {c.Name.PadRight(nameWidth)}  {c.Phone.PadRight(phoneWidth)}{viaSuffix}");
-        }
+            Console.WriteLine($"  {c.Name.PadRight(nameWidth)}  {c.Phone.PadRight(phoneWidth)}");
         return 0;
     }
 
@@ -438,7 +435,6 @@ public sealed partial class PsstCli
         }
 
         var (requestedName, phone) = (args[0], args[1]);
-        PsstVia? defaultVia = null;
 
         var addLoad = ContactStore.TryLoad();
         if (addLoad.Error is not null)
@@ -459,10 +455,9 @@ public sealed partial class PsstCli
 
         try
         {
-            var added = book.WithAdded(new Contact(finalName, phone, defaultVia));
+            var added = book.WithAdded(new Contact(finalName, phone));
             ContactStore.Save(added);
-            var viaSuffix = defaultVia is { } dv ? $" [via {PsstViaResolver.Format(dv)}]" : "";
-            Console.WriteLine($"added '{finalName}' → {phone}{viaSuffix}");
+            Console.WriteLine($"added '{finalName}' → {phone}");
             return 0;
         }
         catch (Exception ex)
@@ -620,13 +615,6 @@ public sealed partial class PsstCli
             label = phone;
         }
 
-        // Resolve which transport this send uses. Precedence (highest →
-        // lowest): PSST_VIA env var > contact's DefaultVia > project default
-        // (email). The chosen transport is the *only* one attempted — no
-        // fallback chain.
-        var via = PsstViaResolver.Resolve(
-            contactDefault: contact?.DefaultVia is { } cdv ? PsstViaResolver.Format(cdv) : null);
-
         if (config.Email is null)
         {
             Console.Error.WriteLine("email transport is not configured — can't send SMS.");
@@ -682,7 +670,7 @@ public sealed partial class PsstCli
         // `await using` so the underlying email transport gets a chance to
         // QUIT its SMTP session at the end of a --repeat loop instead of
         // having the OS yank the socket at process exit.
-        await using var notifier = new PsstNotifier(overridden, via);
+        await using var notifier = new PsstNotifier(overridden);
 
         var allSucceeded = true;
         for (var i = 0; i < parse.Repeat; i++)
@@ -699,13 +687,13 @@ public sealed partial class PsstCli
             var result = await notifier.NotifyAsync(message, silent: true);
             var sendLabel = parse.Repeat == 1 ? "" : $" [{i + 1}/{parse.Repeat}]";
             Console.WriteLine($"→ {label}{sendLabel}: {message}");
-            foreach (var a in result.SmsAttempts)
+            if (result.Sms is { } a)
                 Console.WriteLine($"  {(a.Success ? "✓" : "✗")} {a.Transport}: {a.Detail}");
             // No attempt at all means the phone didn't normalize to a US number
             // (e.g. a contact saved as "555"); say so instead of failing silently.
-            if (result.SmsAttempts.Count == 0)
+            else
                 Console.Error.WriteLine($"  ✗ '{phone}' is not a 10-digit US phone number — nothing was sent");
-            if (!result.AnySmsSent) allSucceeded = false;
+            if (!result.SmsSent) allSucceeded = false;
         }
         return allSucceeded ? 0 : 1;
     }
@@ -1011,17 +999,13 @@ public sealed partial class PsstCli
 
     private static async Task<NotifyResult> Notify(PsstConfiguration config, string message, bool silent)
     {
-        // Auto-notifier (post-command wrap + `psst test`) has no contact
-        // context — it just honors PSST_VIA when set, else the project
-        // default (email).
-        var via = PsstViaResolver.Resolve(contactDefault: null);
-        await using var notifier = new PsstNotifier(config, via);
+        await using var notifier = new PsstNotifier(config);
         var result = await notifier.NotifyAsync(message, silent: silent);
         Console.WriteLine(message);
         if (result.SoundPlayed) Console.WriteLine("  ♪ played Psst");
-        foreach (var a in result.SmsAttempts)
+        if (result.Sms is { } a)
             Console.WriteLine($"  {(a.Success ? "✓" : "✗")} {a.Transport}: {a.Detail}");
-        if (result.SmsAttempts.Count == 0)
+        else
             Console.WriteLine("  · no SMS transport configured — run `psst ping` for setup hints");
         return result;
     }

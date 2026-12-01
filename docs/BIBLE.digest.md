@@ -4,7 +4,7 @@ project: MindAttic.Psst
 code: M.PSST
 layer: digest
 status: living
-updated: 2026-10-20
+updated: 2026-12-01
 generatedFrom: docs/BIBLE.md
 ---
 
@@ -63,10 +63,10 @@ recipient's number. Duplicate buzzes are an acceptable price for guaranteed deli
 gateways silently drop. (`CarrierGateways`.)
 
 ### M.PSST-LAW-4 — One transport per send, no send-time fallback {#M.PSST-LAW-4}
-Each send resolves to exactly one transport via the `PsstViaResolver` precedence chain
-(`PSST_VIA` env var > contact default > project default Email). The notifier never silently
-tries a second transport after the chosen one is configured. (`PsstNotifier.BuildClients`,
-`PsstViaResolver.Resolve`.)
+Each send goes through the one transport Psst has, email-to-SMS; there is no transport choice
+and the notifier never tries a second channel when the send fails. A second transport, if one is
+ever added, comes with its own selection and this law is revisited then. (`PsstNotifier.BuildClient`,
+M.PSST-T75.)
 
 ### M.PSST-LAW-5 — Don't recursively re-schedule {#M.PSST-LAW-5}
 A deferred/scheduled invocation must run the send path, never re-register itself. The launcher
@@ -87,10 +87,9 @@ emit "1,5s" or a date Scheduler misreads. (`PsstCli.FormatElapsed`.)
 ## 9. Glossary {#M.PSST-§9}
 
 - **Wrap** — `psst -- <command>`: run a command to completion and notify on exit.
-- **Transport (via)** — the channel a send uses. Currently only `email` (carrier email-to-SMS).
-  `ISmsClient`, `PsstVia`, `PsstViaResolver` and `PsstNotifier.BuildClients` keep their abstraction
-  shape so another transport is added as an enum value, a `TryParse` branch and a `BuildClients`
-  case. `PSST_VIA` or a contact `defaultVia` with an unrecognised value falls through to `email`.
+- **Transport** — the channel a send uses: only email-to-SMS (`EmailSmsClient` behind
+  `ISmsClient`). The Twilio-era transport choice (`PsstVia`, `PSST_VIA`, a contact `defaultVia`)
+  was removed in M.PSST-T75; a `defaultVia` left in an old contacts.json is ignored.
 - **Fanout** — sending one email-to-SMS message to every known US carrier gateway for a number,
   since the carrier is unknown ([M.PSST-LAW-3](#M.PSST-LAW-3)).
 - **Carrier gateway** — a per-carrier email domain (e.g. `vtext.com`) that delivers email as SMS.

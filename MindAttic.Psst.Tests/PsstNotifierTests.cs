@@ -14,17 +14,16 @@ public class PsstNotifierTests
         _ => Task.FromResult(PsstPlayResult.Fail(error));
 
     [Test]
-    public async Task NotifyAsync_NoTransports_ReturnsEmptyAttempts()
+    public async Task NotifyAsync_NoTransport_ReturnsNoSend()
     {
-        var notifier = new PsstNotifier(Array.Empty<ISmsClient>(), SoundFail());
+        var notifier = new PsstNotifier(null, SoundFail());
 
         var result = await notifier.NotifyAsync("hi", silent: true);
 
         Assert.That(result.SoundPlayed, Is.False);
         Assert.That(result.Sound, Is.Null);
-        Assert.That(result.SmsAttempts, Is.Empty);
-        Assert.That(result.AnySmsSent, Is.False);
-        Assert.That(result.FirstSuccess, Is.Null);
+        Assert.That(result.Sms, Is.Null);
+        Assert.That(result.SmsSent, Is.False);
     }
 
     [Test]
@@ -32,7 +31,7 @@ public class PsstNotifierTests
     {
         var calls = 0;
         var notifier = new PsstNotifier(
-            new[] { new StubClient("A", success: true) },
+            new StubClient("A", success: true),
             _ => { calls++; return Task.FromResult(PsstPlayResult.Ok("MP3")); });
 
         var result = await notifier.NotifyAsync("hi", silent: true);
@@ -45,7 +44,7 @@ public class PsstNotifierTests
     [Test]
     public async Task NotifyAsync_NotSilent_InvokesSoundPlayerAndReportsResult()
     {
-        var notifier = new PsstNotifier(Array.Empty<ISmsClient>(), SoundOk("MP3 (NAudio)"));
+        var notifier = new PsstNotifier(null, SoundOk("MP3 (NAudio)"));
 
         var result = await notifier.NotifyAsync("hi");
 
@@ -57,7 +56,7 @@ public class PsstNotifierTests
     [Test]
     public async Task NotifyAsync_SoundPlayerFails_PropagatesFalseAndKeepsError()
     {
-        var notifier = new PsstNotifier(Array.Empty<ISmsClient>(), SoundFail("no audio device"));
+        var notifier = new PsstNotifier(null, SoundFail("no audio device"));
 
         var result = await notifier.NotifyAsync("hi");
 
@@ -67,57 +66,35 @@ public class PsstNotifierTests
     }
 
     [Test]
-    public async Task NotifyAsync_FirstTransportSucceeds_DoesNotCallSecond()
+    public async Task NotifyAsync_TransportSucceeds_ReportsTheSend()
     {
-        var first = new StubClient("Primary", success: true);
-        var second = new StubClient("Secondary", success: true);
+        var client = new StubClient("Email-to-SMS", success: true);
 
-        var notifier = new PsstNotifier(new[] { first, second }, SoundFail());
+        var notifier = new PsstNotifier(client, SoundFail());
         var result = await notifier.NotifyAsync("hi", silent: true);
 
-        Assert.That(first.CallCount, Is.EqualTo(1));
-        Assert.That(second.CallCount, Is.EqualTo(0));
-        Assert.That(result.SmsAttempts, Has.Exactly(1).Items);
-        Assert.That(result.AnySmsSent, Is.True);
-        Assert.That(result.FirstSuccess!.Transport, Is.EqualTo("Primary"));
+        Assert.That(client.CallCount, Is.EqualTo(1));
+        Assert.That(result.SmsSent, Is.True);
+        Assert.That(result.Sms!.Transport, Is.EqualTo("Email-to-SMS"));
     }
 
     [Test]
-    public async Task NotifyAsync_FirstTransportFails_FallsBackToSecond()
+    public async Task NotifyAsync_TransportFails_ReportsTheFailure()
     {
-        var first = new StubClient("Primary", success: false, detail: "401");
-        var second = new StubClient("Secondary", success: true);
+        var client = new StubClient("Email-to-SMS", success: false, detail: "smtp boom");
 
-        var notifier = new PsstNotifier(new[] { first, second }, SoundFail());
+        var notifier = new PsstNotifier(client, SoundFail());
         var result = await notifier.NotifyAsync("hi", silent: true);
 
-        Assert.That(first.CallCount, Is.EqualTo(1));
-        Assert.That(second.CallCount, Is.EqualTo(1));
-        Assert.That(result.SmsAttempts.Count, Is.EqualTo(2));
-        Assert.That(result.SmsAttempts[0].Success, Is.False);
-        Assert.That(result.SmsAttempts[1].Success, Is.True);
-        Assert.That(result.FirstSuccess!.Transport, Is.EqualTo("Secondary"));
+        Assert.That(client.CallCount, Is.EqualTo(1));
+        Assert.That(result.SmsSent, Is.False);
+        Assert.That(result.Sms!.Detail, Is.EqualTo("smtp boom"));
     }
-
-    [Test]
-    public async Task NotifyAsync_AllTransportsFail_ReportsAllAttempts()
-    {
-        var first = new StubClient("Primary", success: false, detail: "401");
-        var second = new StubClient("Secondary", success: false, detail: "smtp boom");
-
-        var notifier = new PsstNotifier(new[] { first, second }, SoundFail());
-        var result = await notifier.NotifyAsync("hi", silent: true);
-
-        Assert.That(result.SmsAttempts.Count, Is.EqualTo(2));
-        Assert.That(result.AnySmsSent, Is.False);
-        Assert.That(result.FirstSuccess, Is.Null);
-    }
-
     [Test]
     public async Task NotifyAsync_PassesMessageToTransport()
     {
         var client = new StubClient("X", success: true);
-        var notifier = new PsstNotifier(new[] { client }, SoundFail());
+        var notifier = new PsstNotifier(client, SoundFail());
 
         await notifier.NotifyAsync("hello world", silent: true);
 
@@ -128,7 +105,7 @@ public class PsstNotifierTests
     public async Task NotifyAsync_PropagatesCancellationToken()
     {
         var client = new StubClient("X", success: true);
-        var notifier = new PsstNotifier(new[] { client }, SoundFail());
+        var notifier = new PsstNotifier(client, SoundFail());
         using var cts = new CancellationTokenSource();
 
         await notifier.NotifyAsync("x", silent: true, cancellationToken: cts.Token);
@@ -146,7 +123,7 @@ public class PsstNotifierTests
         Task<PsstPlayResult> Play(CancellationToken ct) => DelayedSound(soundGate, ct);
 
         var smsClient = new DelayedClient(TimeSpan.FromMilliseconds(100));
-        var notifier = new PsstNotifier(new[] { smsClient }, Play);
+        var notifier = new PsstNotifier(smsClient, Play);
 
         var sw = System.Diagnostics.Stopwatch.StartNew();
         var task = notifier.NotifyAsync("x");
