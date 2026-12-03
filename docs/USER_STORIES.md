@@ -161,7 +161,7 @@ Dependency-ordered toward "every documented behavior has a direct test" (the hea
 | M.PSST-T27 | 2026-10-31 | feature | closed | LAMP: move MindAttic.Psst's app-level settings and keys to MindAttic.Vault.Desktop (manifest, LoadOrSeed, shared named keys, cog opens Vault) | 034b068 full suite 171/171; editing via M.VALT-T62 |
 | M.PSST-T28 | 2026-10-31 | fix | closed | psst ping's Sources list names the Vault file as <LLM\|Brokers>\providers.json, not the Notifications\providers.json Psst actually reads, and never says whether it was found (found in the LAMP bug hunt) | e535996 PsstCliTests.PingSourceLines_NameVaultNotificationsProvidersJson_AndMarkItFound |
 | M.PSST-T29 | 2026-10-31 | docs | closed | Update USER_STORIES.md | — |
-| M.PSST-T30 | 2026-11-01 | fix | open | Email-to-SMS Gmail SMTP auth rejected: 'Username and Password not accepted' (BadCredentials) sending via ryandebraal@gmail.com | — |
+| M.PSST-T30 | 2026-11-01 | fix | wont-do | Email-to-SMS Gmail SMTP auth rejected: 'Username and Password not accepted' (BadCredentials) sending via ryandebraal@gmail.com | credential-rotated-2026-11-18 |
 | M.PSST-T31 | 2026-11-02 | docs | closed | Adopt MindAttic.Agency docs-site pipeline, publish README to GitHub Pages (HOUSE-LAW-14) | — |
 | M.PSST-T32 | 2026-11-02 | fix | closed | Bughunt sweep, two passes: find and fix real bugs across tracked source (user request 2026-11-02) | — |
 | M.PSST-T33 | 2026-11-02 | fix | closed | Command pointer in .agent/commands said a literal $source instead of its legacy path (install.ps1 escaping bug fixed in MAT-T84); point it at the real source, or the global command when the project copy is gone | — |
@@ -183,7 +183,7 @@ Dependency-ordered toward "every documented behavior has a direct test" (the hea
 | M.PSST-T49 | 2026-11-26 | fix | closed | Scheduled launcher .cmd: a message with an embedded quote then & \| < > ran the rest as a separate command | 9843c80b6b1012496a04b50f5202e58788f33ebc |
 | M.PSST-T50 | 2026-11-26 | feature | closed | MindAttic.Psst: adopt (or confirm) the shared run menu over deploy-lib.ps1, run Redeploy, and confirm its exe lands and starts at R:\MindAttic\Apps\MindAttic.Psst\Debug and \Release; repoint anything in the repo still naming an old deploy path. Outcome: both builds exist under R: and launch | already done: 0fa09d1; R:\MindAttic\Apps\MindAttic.Psst\{Debug,Release}\psst.exe present |
 | M.PSST-T51 | 2026-11-27 | feature | open | Every notification reaches the owner (text, email and sound), every send is traceable, and the docs describe Psst as it is | — |
-| M.PSST-T52 | 2026-11-27 | feature | open | Texts reach the owner's phone through email-to-SMS, with the login resolved from the Vault | — |
+| M.PSST-T52 | 2026-11-27 | feature | wont-do | Texts reach the owner's phone through email-to-SMS, with the login resolved from the Vault | children done |
 | M.PSST-T53 | 2026-11-27 | feature | closed | Every send is traceable in the family log (MindAttic.Log owns logging) | children done |
 | M.PSST-T54 | 2026-11-27 | feature | wont-do | README and BIBLE describe Psst as it is today. | MAT-T462: bucket epic dissolved; children moved to M.PSST-T69 under M.PSST-T51 |
 | M.PSST-T55 | 2026-11-27 | feature | wont-do | docs/overview.md matches the commands and setup. | MAT-T462: docs bucket; M.PSST-T16 moved to M.PSST-T69 |
@@ -220,3 +220,6 @@ Dependency-ordered toward "every documented behavior has a direct test" (the hea
 | M.PSST-T86 | 2026-12-01 | feature | open | Membrane of F4.3: the overview (M.PSST-T16) and the BIBLE (M.PSST-T57) meet on the same facts as the running tool: every command, the Scheduler, the Vault sources and the R: install named in both agree with psst usage and psst ping output | — |
 | M.PSST-T87 | 2026-12-01 | fix | closed | Psst's own settings (emailTo) are a [SettingsApp] edited in Vault.Desktop, with a manifest written on deploy, and a change there reaches psst ping | 303c5cb9bedd4888ba4388760b330df09feb2fbe |
 | M.PSST-T88 | 2026-12-01 | fix | open | Psst's settings manifest declares the Notifications credentials it reads, once MindAttic.Vault can declare a credential group (M.VALT-T242) | — |
+| M.PSST-T89 | 2026-12-03 | chore | open | Commit the regenerated docs/USER_STORIES.md before the workspace reset (MAT-T541) | — |
+| M.PSST-T90 | 2026-12-03 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
+| M.PSST-T91 | 2026-12-03 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
