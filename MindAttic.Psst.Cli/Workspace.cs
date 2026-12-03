@@ -8,7 +8,7 @@ using MindAttic.Vault.Settings;
 /// Where the MindAttic workspace (the folder holding every repo) is, for the parts of psst that
 /// run another repo's tool: the Scheduler's <c>scheduler.ps1</c> and the trigger commands.
 /// A copy run from inside the workspace finds it by walking up from itself; the installed copy
-/// under <c>R:\MindAttic\Apps\MindAttic.Psst</c> is outside it, so it falls back to Vault's
+/// under <c>&lt;Release folder&gt;\MindAttic.Psst</c> is outside it, so it falls back to Vault's
 /// Global <c>WorkspaceRoot</c> setting, the one every MindAttic app shares (M.PSST-T80).
 /// </summary>
 internal static class Workspace
@@ -17,7 +17,7 @@ internal static class Workspace
     public static string? Root()
     {
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
-            // The repo, not the installed R:\MindAttic\Apps\MindAttic.Scheduler, which ships no scheduler.ps1.
+            // The repo, not the installed <Release folder>\MindAttic.Scheduler, which ships no scheduler.ps1.
             if (File.Exists(Path.Combine(dir.FullName, "MindAttic.Scheduler", "scheduler.ps1"))) return dir.FullName;
 
         try

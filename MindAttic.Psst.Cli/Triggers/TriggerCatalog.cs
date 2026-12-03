@@ -281,7 +281,7 @@ public static class TriggerCatalog
     /// </summary>
     private static TriggerProbe ClisIdle(string? repo, bool includeGoal)
     {
-        var exe = Tools.Locate("orchestrator", "MINDATTIC_ORCHESTRATOR", @"C:\Apps\MindAttic.Orchestrator\Cli\orchestrator.exe");
+        var exe = Tools.Locate("orchestrator", "MINDATTIC_ORCHESTRATOR", Path.Combine(AppsRoot(), "MindAttic.Orchestrator", "Cli", "orchestrator.exe"));
         if (exe is null) return TriggerProbe.Failed("orchestrator.exe was not found (MindAttic.Orchestrator's CLI)");
         var args = new List<string> { "busy", "--all", "--running-only", "--self", "0", "--json" };
         if (!includeGoal) args.Add("--skip-goal");
@@ -329,10 +329,26 @@ public static class TriggerCatalog
 
     // ── Installs, files, disks, repos ────────────────────────────────────────
 
-    /// <summary>Where apps are installed: <c>MINDATTIC_APPS</c>, else <c>R:\MindAttic\Apps</c>, the folder
-    /// every repo's run.ps1 deploys to (M.PSST-T81).</summary>
+    /// <summary>Where apps are installed: the Release folder every repo's run.ps1 deploys one flat Release
+    /// build to, <c>&lt;Release&gt;\&lt;repo&gt;</c> (MAT-T550). <c>MINDATTIC_RELEASE</c>, then setup.json
+    /// <c>ReleaseFolder</c>, then <c>&lt;Temp&gt;\Apps</c>.</summary>
     internal static string AppsRoot() =>
-        Environment.GetEnvironmentVariable("MINDATTIC_APPS") is { Length: > 0 } root ? root : @"R:\MindAttic\Apps";
+        SetupFolder("MINDATTIC_RELEASE", "ReleaseFolder")
+        ?? Path.Combine(SetupFolder("MINDATTIC_TEMP", "TempFolder") ?? @"R:\", "Apps");
+
+    private static string? SetupFolder(string variable, string setupKey)
+    {
+        if (Environment.GetEnvironmentVariable(variable) is { Length: > 0 } configured) return configured;
+        try
+        {
+            var file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MindAttic", "Setup", "setup.json");
+            if (!File.Exists(file)) return null;
+            using var doc = JsonDocument.Parse(File.ReadAllText(file));
+            return doc.RootElement.TryGetProperty(setupKey, out var value) && value.ValueKind == JsonValueKind.String
+                && value.GetString() is { Length: > 0 } folder ? folder : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { return null; }
+    }
 
     private static TriggerProbe AppFingerprint(string app)
     {
@@ -344,13 +360,10 @@ public static class TriggerCatalog
             : installed ?? Path.Combine(AppsRoot(), app);
         if (File.Exists(path)) return PathFingerprint(path);
         if (!Directory.Exists(path)) return TriggerProbe.Failed($"no installed app '{app}' under {AppsRoot()}, and no such path");
-        // An app under the apps root keeps Debug and Release side by side; a redeploy is the standalone
-        // Release copy changing (M.PSST-T81).
-        if (Directory.Exists(Path.Combine(path, "Release"))) path = Path.Combine(path, "Release");
         try
         {
             // The programs themselves, not logs or settings the app writes while it runs.
-            // Some apps keep their binaries a folder or two down (C:\Apps\Prose\Hub\...), so look below too.
+            // Some apps keep their binaries a folder or two down (<Release>\Prose\Hub\...), so look below too.
             var newest = new DirectoryInfo(path).EnumerateFiles("*", new EnumerationOptions { RecurseSubdirectories = true, MaxRecursionDepth = 3, IgnoreInaccessible = true })
                 .Where(f => f.Extension.Equals(".exe", StringComparison.OrdinalIgnoreCase) || f.Extension.Equals(".dll", StringComparison.OrdinalIgnoreCase))
                 .Select(f => f.LastWriteTimeUtc).DefaultIfEmpty(DateTime.MinValue).Max();

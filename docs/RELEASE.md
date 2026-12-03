@@ -15,8 +15,8 @@ working for them.
 
 ## 2. The milestone: Psst delivers {#milestone}
 - **Milestone:** MS-77, "Every psst notification actually arrives, and the tool is logged and documented"
-- **Published means:** internal tool, installed at `R:\MindAttic\Apps\MindAttic.Psst\{Debug,Release}\psst.exe`
-  by `run.ps1`.
+- **Published means:** internal tool, installed at `<Release folder>\MindAttic.Psst\psst.exe`
+  (`R:\Apps\MindAttic.Psst` here) by `run.ps1` Redeploy (`/release`).
 - **The natural stopping point:** the feature set (wrap, sms, remind, when-events, schedules through
   MindAttic.Scheduler) is already built. What is missing is that the shared Gmail SMTP login is rejected, so
   nothing arrives. Done means delivery works and is checkable, the CLI logs to the family log, and the README and
@@ -24,7 +24,7 @@ working for them.
 
 ## 3. Done when (acceptance checks)
 1. build — `MindAttic.Psst.slnx` builds clean on main.
-2. exists — `R:\MindAttic\Apps\MindAttic.Psst\Release\psst.exe`.
+2. exists — `<Release folder>\MindAttic.Psst\psst.exe`.
 3. signoff — `psst ping` reports the mail login OK and `psst sms <owner> "test"` arrives on the owner's phone.
 
 ## 4. Epics, in priority order
