@@ -220,6 +220,6 @@ Dependency-ordered toward "every documented behavior has a direct test" (the hea
 | M.PSST-T86 | 2026-12-01 | feature | open | Membrane of F4.3: the overview (M.PSST-T16) and the BIBLE (M.PSST-T57) meet on the same facts as the running tool: every command, the Scheduler, the Vault sources and the R: install named in both agree with psst usage and psst ping output | — |
 | M.PSST-T87 | 2026-12-01 | fix | closed | Psst's own settings (emailTo) are a [SettingsApp] edited in Vault.Desktop, with a manifest written on deploy, and a change there reaches psst ping | 303c5cb9bedd4888ba4388760b330df09feb2fbe |
 | M.PSST-T88 | 2026-12-01 | fix | open | Psst's settings manifest declares the Notifications credentials it reads, once MindAttic.Vault can declare a credential group (M.VALT-T242) | — |
-| M.PSST-T89 | 2026-12-03 | chore | open | Commit the regenerated docs/USER_STORIES.md before the workspace reset (MAT-T541) | — |
+| M.PSST-T89 | 2026-12-03 | chore | closed | Commit the regenerated docs/USER_STORIES.md before the workspace reset (MAT-T541) | e20a1db |
 | M.PSST-T90 | 2026-12-03 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
-| M.PSST-T91 | 2026-12-03 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
+| M.PSST-T91 | 2026-12-03 | chore | closed | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
