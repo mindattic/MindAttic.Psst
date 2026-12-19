@@ -2,7 +2,7 @@
 # MindAttic.Psst
 
 <!-- mindattic:showcase -->
-**[&#9654; Watch the tour and see screenshots on mindattic.com](https://mindattic.com/projects/mindattic-psst/)**
+[![MindAttic.Psst tour](https://mindattic.com/projects/mindattic-psst/shots/mindattic-psst-shot-00.jpg)](https://mindattic.com/projects/mindattic-psst/)
 <!-- /mindattic:showcase -->
 
 Stop babysitting your terminal. Psst taps you on the shoulder the moment a long-running command finishes — a sound at your desk, a text on your phone.
