@@ -223,3 +223,11 @@ Dependency-ordered toward "every documented behavior has a direct test" (the hea
 | M.PSST-T89 | 2026-12-03 | chore | closed | Commit the regenerated docs/USER_STORIES.md before the workspace reset (MAT-T541) | e20a1db |
 | M.PSST-T90 | 2026-12-03 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
 | M.PSST-T91 | 2026-12-03 | chore | closed | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
+| M.PSST-T92 | 2026-12-03 | fix | closed | Use the Release folder: one flat Release deploy, no C:\Apps or Debug/Release paths (MAT-T550) | 91e0a18 |
+| M.PSST-T93 | 2026-12-03 | chore | closed | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
+| M.PSST-T94 | 2026-12-04 | feature | open | MS-77 check #2 (exists) fails: R:\MindAttic\Apps\MindAttic.Psst\Release\psst.exe exists | — |
+| M.PSST-T95 | 2026-12-09 | feature | open | Psst's CLI builds a non-Windows binary named psst under bin\<config>\net10.0, so the Orchestrator's GatewayTokenReminders finds it on Linux and macOS (asked by M.ORCH-T3970) | — |
+| M.PSST-T96 | 2026-12-09 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
+| M.PSST-T97 | 2026-12-13 | chore | open | MindAttic.Orchestrator is now MindAttic.Helm (M.ORCH-T4930/T4935): TriggerCatalog's Orchestrator app, exe and CLI names become MindAttic.Helm / helm, keeping the old names as aliases while nodes switch over | — |
+| M.PSST-T98 | 2026-12-17 | feature | closed | App icon in assets (icon.ico, icon.png, icon-1024.png), drawn by MindAttic.Agency shared/make-app-icon.ps1; part of MAT-T703 | db5535b |
+| M.PSST-T99 | 2026-12-17 | feature | closed | The app's exe carries its own icon (ApplicationIcon on its assets icon), so the taskbar, window and MindAttic Apps shortcut stop showing the stock icon; part of MAT-T703 | 109ba9e |
