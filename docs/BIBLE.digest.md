@@ -4,7 +4,7 @@ project: MindAttic.Psst
 code: M.PSST
 layer: digest
 status: living
-updated: 2026-12-01
+updated: 2026-12-25
 generatedFrom: docs/BIBLE.md
 ---
 
@@ -15,92 +15,59 @@ generatedFrom: docs/BIBLE.md
 
 ## 1. The one sentence {#M.PSST-§1}
 
-MindAttic.Psst is a Windows .NET notifier — a library plus a `psst` CLI front door — that
-**plays a short attention-getter sound locally and sends an SMS** the moment a wrapped CLI
-command finishes (or on demand), so you can walk away from a long-running build and still know
-the instant it lands.
+MindAttic.Psst is a Windows .NET notifier, a library plus the `psst` CLI, that **sends a text (and an email, if a
+mailbox is set)** when a wrapped command finishes, at a set time, or when an event happens, with a short sound at the PC.
 
 ## 3. What it is NOT {#M.PSST-§3}
 
-- **NOT a background daemon or system tray app.** It is a one-shot CLI process. There is no
-  resident listener, no port, no service registration.
-- **NOT cross-platform.** It targets `net10.0-windows`; sound playback is gated on Windows and
-  scheduling goes through MindAttic.Scheduler (`scheduler job`), which wraps Windows Task Scheduler. `PsstSoundPlayer` returns `"not windows"` elsewhere.
-- **NOT a general messaging/chat platform.** It sends short one-way notifications, not
-  conversations. No inbound handling.
-- **NOT a multi-transport fan-out at send time.** A single send picks exactly one transport
-  ([LAW-4](#M.PSST-LAW-4)); the only fan-out is across *carrier email gateways* for one recipient.
-- **NOT a secret store.** It reads credentials from `MindAttic.Vault`; it never persists them and
-  never commits them.
-- **NOT semantically versioned.** Whole-number bumps only ([HOUSE-LAW-1](../../MindAttic.HouseRules.md#HOUSE-LAW-1)).
+- **NOT a daemon or tray app.** No resident listener, port or service; every run is a one-shot process.
+- **NOT a scheduler.** It never calls `schtasks`; MindAttic.Scheduler registers every job
+  ([HOUSE-LAW-11](../../MindAttic.HouseRules.md#HOUSE-LAW-11)).
+- **NOT cross-platform.** It targets `net10.0-windows`.
+- **NOT a chat platform.** Short one-way notifications; no inbound handling.
+- **NOT multi-transport.** One transport ([LAW-4](#M.PSST-LAW-4)); the only fan-out is across addresses.
+- **NOT a secret store.** Credentials come from `MindAttic.Vault` and are never committed.
 
 ## 5. The Laws {#M.PSST-§5}
 
-> This project **inherits the org-wide House Rules** at
-> [`MindAttic.HouseRules.md`](../../MindAttic.HouseRules.md) by reference — they are not restated
-> here. Directly relevant inherited laws:
-> [HOUSE-LAW-1 whole-number versioning](../../MindAttic.HouseRules.md#HOUSE-LAW-1),
-> [HOUSE-LAW-3 credentials via MindAttic.Vault](../../MindAttic.HouseRules.md#HOUSE-LAW-3),
-> [HOUSE-LAW-6 one engine, many front doors](../../MindAttic.HouseRules.md#HOUSE-LAW-6),
-> [HOUSE-LAW-8 done is verified, not asserted](../../MindAttic.HouseRules.md#HOUSE-LAW-8),
-> [HOUSE-LAW-9 `psst` only on explicit request](../../MindAttic.HouseRules.md#HOUSE-LAW-9).
->
-> The laws below are **project-specific** to MindAttic.Psst.
+> The org-wide [House Rules](../../MindAttic.HouseRules.md) apply and are not restated. Most relevant:
+> [credentials via Vault](../../MindAttic.HouseRules.md#HOUSE-LAW-3) and
+> [`psst` only on explicit request](../../MindAttic.HouseRules.md#HOUSE-LAW-9).
 
 ### M.PSST-LAW-1 — Notify on every exit, pass or fail {#M.PSST-LAW-1}
-A wrapped command fires the notification regardless of its exit code, and even when the child
-fails to start. `psst` returns the child's exit code so it stays transparent in a pipeline.
-(`WrapAsync`.)
+A wrapped command notifies whatever its exit code, and even when it fails to start. `psst` returns the child's exit
+code (2 when it could not start), so it stays transparent in a pipeline.
 
-### M.PSST-LAW-2 — Sound is best-effort and non-blocking {#M.PSST-LAW-2}
-Audio failure never fails a notification. Sound and SMS run concurrently
-(`Task.WhenAll`); the MP3 path falls back to WAV, and a non-Windows host degrades to a
-silent no-op rather than throwing. (`PsstNotifier.NotifyAsync`, `PsstSoundPlayer.PlayAsync`.)
+### M.PSST-LAW-2 — Sound is best-effort {#M.PSST-LAW-2}
+Sound and send run concurrently and a sound failure never fails a notification. MP3 falls back to WAV.
 
 ### M.PSST-LAW-3 — Over-send, never miss {#M.PSST-LAW-3}
-For an unknown carrier, the email transport fans out to *every* known US carrier gateway for the
-recipient's number. Duplicate buzzes are an acceptable price for guaranteed delivery; wrong-carrier
-gateways silently drop. (`CarrierGateways`.)
+The recipient's carrier is unknown, so a text goes to every known US carrier gateway for the number.
 
-### M.PSST-LAW-4 — One transport per send, no send-time fallback {#M.PSST-LAW-4}
-Each send goes through the one transport Psst has, email-to-SMS; there is no transport choice
-and the notifier never tries a second channel when the send fails. A second transport, if one is
-ever added, comes with its own selection and this law is revisited then. (`PsstNotifier.BuildClient`,
-M.PSST-T75.)
+### M.PSST-LAW-4 — One transport per send, no fallback {#M.PSST-LAW-4}
+Every send uses the one SMTP transport, `EmailSmsClient`: there is nothing to choose and no second channel to try.
+Mailbox copies ride the same session. A second transport would mean revisiting this law.
 
-### M.PSST-LAW-5 — Don't recursively re-schedule {#M.PSST-LAW-5}
-A deferred/scheduled invocation must run the send path, never re-register itself. The launcher
-sets `PSST_FROM_SCHEDULE=1`, `--schedule`/`--start` is stripped from the deferred argv, and the
-implicit-`--schedule now` branch is suppressed when running as a scheduler child.
-(`SmsCommand.ParseSmsFlags`, `IsFromScheduler`.)
+### M.PSST-LAW-5 — Never re-schedule from a scheduled run {#M.PSST-LAW-5}
+A deferred run sends; it never registers itself again. `--schedule`/`--start` is stripped from its arguments, and the
+launcher sets `PSST_FROM_SCHEDULE=1` so `--interval` alone doesn't defer it again.
 
-### M.PSST-LAW-6 — Self-cleaning scheduled tasks {#M.PSST-LAW-6}
-A successful scheduled send leaves nothing pending: the launcher `.cmd` cancels its own
-Scheduler job (`scheduler job cancel`) and deletes its JSON sidecar after firing.
-(`ScheduledTaskRegistrar`, README "How `--schedule` is implemented".)
+### M.PSST-LAW-6 — Scheduled jobs clean up after themselves {#M.PSST-LAW-6}
+After a one-shot run the launcher cancels its own job and deletes its sidecar; the `.cmd` stays on disk. A one-time
+watch goes once its announcement was sent or `--expires` passes; if the send fails, the next look tries again.
 
 ### M.PSST-LAW-7 — Machine-facing values are culture-invariant {#M.PSST-LAW-7}
-Values that cross a process or OS boundary (elapsed time in the SMS body, the Scheduler `--at`
-time/date) are formatted with `CultureInfo.InvariantCulture`, so a comma-decimal locale can't
-emit "1,5s" or a date Scheduler misreads. (`WrapCommand.FormatElapsed`.)
+Elapsed times and the Scheduler's `--at` and `--every` values are formatted with `CultureInfo.InvariantCulture`.
 
 ## 9. Glossary {#M.PSST-§9}
 
-- **Wrap** — `psst -- <command>`: run a command to completion and notify on exit.
-- **Transport** — the channel a send uses: only email-to-SMS (`EmailSmsClient` behind
-  `ISmsClient`). The Twilio-era transport choice (`PsstVia`, `PSST_VIA`, a contact `defaultVia`)
-  was removed in M.PSST-T75; a `defaultVia` left in an old contacts.json is ignored.
-- **Fanout** — sending one email-to-SMS message to every known US carrier gateway for a number,
-  since the carrier is unknown ([M.PSST-LAW-3](#M.PSST-LAW-3)).
-- **Carrier gateway** — a per-carrier email domain (e.g. `vtext.com`) that delivers email as SMS.
-- **Sidecar** — the JSON metadata file written next to a scheduled launcher `.cmd` so
-  `psst scheduled` can render a meaningful listing.
-- **Launcher** — the self-cancelling `.cmd` a Scheduler job runs to perform a deferred send
-  ([M.PSST-LAW-6](#M.PSST-LAW-6)).
-- **Vault chain** — the `MindAttic.Vault` `IConfiguration` source order (vault files →
-  `%APPDATA%` settings.json → env vars; never an appsettings.json from the current folder) credentials resolve through.
-- **PSST_FROM_SCHEDULE** — env marker set by the launcher so a deferred send doesn't recursively
-  re-schedule itself ([M.PSST-LAW-5](#M.PSST-LAW-5)).
+- **Announcement**: the text, email and (unless silent) sound that wrap, test, reminders and watches make.
+- **Fanout**: one text sent to every known carrier gateway, a carrier's email domain that delivers mail as SMS.
+- **Trigger / watch**: an event `psst when` can wait for / one registered wait for it.
+- **Launcher / sidecar**: the `.cmd` a Scheduler job runs / the JSON beside it that `psst scheduled` reads. Both live
+  in `%LOCALAPPDATA%\MindAttic\Psst\scheduled`.
+- **Vault chain**: where settings come from, later wins: Vault files, `%APPDATA%\MindAttic\Psst\settings.json`,
+  Psst's settings in Vault.Desktop (`emailTo`), environment variables. Never a file in the current folder.
 
 ## Status index
 
